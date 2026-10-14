@@ -1,115 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Экран «Календарь» (UI_REDESIGN.md, раздел 3): прокручивается целиком — сетка + сводка -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:paddingBottom="4dp"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
             android:text="Календарь"
-            android:textAppearance="?attr/textAppearanceTitleLarge" />
+            android:textAppearance="@style/TextAppearance.LocoJournal.ScreenTitle" />
 
-        <!-- Месяц и год — в одну строку -->
-        <LinearLayout
+        <!-- ===== Месяц + сетка ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+            android:layout_height="wrap_content">
 
-            <ImageButton
-                android:id="@+id/btnPrevMonth"
-                style="?attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Предыдущий месяц"
-                android:src="@android:drawable/ic_media_previous" />
+                android:orientation="vertical"
+                android:padding="6dp">
 
-            <TextView
-                android:id="@+id/tvMonthYear"
-                android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btnPrevMonth"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Предыдущий месяц"
+                        android:src="@drawable/ic_chevron_left"
+                        app:tint="@color/ui_accent_bright" />
+
+                    <TextView
+                        android:id="@+id/tvMonthYear"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/ui_on_surface"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-medium"
+                        tools:text="Октябрь 2026" />
+
+                    <ImageButton
+                        android:id="@+id/btnNextMonth"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Следующий месяц"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/ui_accent_bright" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingBottom="6dp"
+                    android:text="Тап — открыть смену, долгое нажатие — сменить тип дня"
+                    android:textColor="@color/ui_on_surface_muted"
+                    android:textSize="12sp" />
+
+                <!-- Заголовки дней недели -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Пн" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Вт" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Ср" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Чт" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Пт" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Сб" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Вс" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvDays"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                    app:spanCount="7"
+                    tools:itemCount="35"
+                    tools:listitem="@layout/item_calendar_day" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="2dp"
+                    android:text="сплошная рамка — отработано, пунктир — по графику"
+                    android:textColor="@color/ui_on_surface_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== Сводка месяца ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                tools:text="Сентябрь 2026" />
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
 
-            <ImageButton
-                android:id="@+id/btnNextMonth"
-                style="?attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Следующий месяц"
-                android:src="@android:drawable/ic_media_next" />
-        </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="16dp"
+                    android:text="Сводка месяца"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="17sp"
+                    android:fontFamily="sans-serif-medium" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="Тап — открыть смену, долгое нажатие — сменить тип дня"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <!-- Заголовки дней недели -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Пн" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Вт" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Ср" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Чт" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Пт" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Сб" />
-            <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Вс" />
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDays"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:nestedScrollingEnabled="false"
-            app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-            app:spanCount="7"
-            tools:itemCount="35"
-            tools:listitem="@layout/item_calendar_day" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="12dp"
-            android:background="?attr/colorOutline" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:text="Сводка месяца"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <LinearLayout
-            android:id="@+id/layoutSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="4dp" />
+                <LinearLayout
+                    android:id="@+id/layoutSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

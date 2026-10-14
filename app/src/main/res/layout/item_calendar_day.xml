@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ячейка дня: число слева вверху, буква типа справа внизу (как в Obsidian-календаре) -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
-    android:padding="2dp">
+    android:layout_height="50dp">
 
-    <View
-        android:id="@+id/bgTint"
+    <com.example.locojournal.ui.calendar.CalendarCellView
+        android:id="@+id/cellBg"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_calendar_cell" />
+        android:layout_height="match_parent" />
 
     <TextView
         android:id="@+id/tvDayNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="9dp"
+        android:layout_marginTop="7dp"
+        android:fontFeatureSettings="tnum"
+        android:includeFontPadding="false"
+        android:textColor="@color/ui_on_surface"
+        android:textSize="15sp"
         android:textStyle="bold"
         tools:text="15" />
 
@@ -25,10 +29,12 @@
         android:id="@+id/tvDayLetter"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_margin="2dp"
-        android:textSize="9sp"
-        android:textStyle="bold"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="9dp"
+        android:layout_marginBottom="7dp"
+        android:includeFontPadding="false"
+        android:textColor="@color/ui_on_surface"
+        android:textSize="12sp"
         tools:text="Д" />
 
 </FrameLayout>

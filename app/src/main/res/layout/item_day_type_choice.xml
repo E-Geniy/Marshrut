@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Строка «цветная точка + буква — название»: сводка месяца, справочник типов, выбор типа дня. Не ниже 48dp. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingVertical="12dp">
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="6dp">
 
     <View
         android:id="@+id/colorDot"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
         android:background="@drawable/bg_color_dot" />
 
     <TextView
@@ -20,8 +23,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="16dp"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:layout_marginStart="14dp"
+        android:textColor="@color/ui_on_surface"
+        android:textSize="16sp"
         tools:text="Д — Дневная смена" />
 
 </LinearLayout>

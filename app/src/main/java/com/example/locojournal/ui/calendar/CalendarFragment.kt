@@ -3,12 +3,15 @@ package com.example.locojournal.ui.calendar
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.locojournal.R
@@ -68,9 +71,19 @@ class CalendarFragment : Fragment() {
             binding.tvLabel.text = "${type.letter} — ${type.fullName}: $count дн."
             b.layoutSummary.addView(row)
         }
+        val dp = resources.displayMetrics.density
+        b.layoutSummary.addView(View(requireContext()).apply {
+            setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.ui_outline))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (1 * dp).toInt())
+                .apply { setMargins((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt()) }
+        })
         val totalRow = TextView(requireContext()).apply {
             text = "Отработано за месяц: ${summary.accountedHours} ч"
-            setPadding(20, 12, 20, 12)
+            minHeight = (48 * dp).toInt()
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+            textSize = 16f
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_on_surface))
             setTypeface(null, Typeface.BOLD)
         }
         b.layoutSummary.addView(totalRow)
