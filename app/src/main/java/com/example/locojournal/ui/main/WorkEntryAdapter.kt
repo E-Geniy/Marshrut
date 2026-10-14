@@ -3,6 +3,7 @@ package com.example.locojournal.ui.main
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +36,16 @@ class WorkEntryAdapter(
     }
 
     inner class VH(private val b: ItemWorkEntryBinding) : RecyclerView.ViewHolder(b.root) {
+
+        /** Новая запись мягко выезжает снизу, точка маршрута один раз вспыхивает — нажатие сработало. */
+        fun playEnterAnimation() {
+            val dp = b.root.resources.displayMetrics.density
+            b.root.translationY = 24 * dp
+            b.root.alpha = 0f
+            b.root.animate().translationY(0f).alpha(1f).setDuration(300)
+                .setInterpolator(DecelerateInterpolator()).start()
+            b.routeLine.flash()
+        }
 
         fun bind(entry: WorkEntry, position: Int) {
             val dp = b.root.context.resources.displayMetrics.density

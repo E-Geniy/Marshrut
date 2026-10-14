@@ -73,6 +73,8 @@
     <color name="timer_normal">@color/ui_panel</color>
     <!-- 19-я минута: алый, заметный боковым зрением (по просьбе пользователя — ярче прежнего #5B1A1A) -->
     <color name="timer_warning">#FF2400</color>
+    <!-- Тёмная фаза «дыхания» алой панели на 19-й минуте -->
+    <color name="timer_warning_dim">#9B1600</color>
 
     <!-- Кнопка стоянки -->
     <color name="parking_active">@color/ui_danger</color>

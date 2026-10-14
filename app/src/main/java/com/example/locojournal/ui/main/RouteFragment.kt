@@ -1,6 +1,7 @@
 package com.example.locojournal.ui.main
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.app.TimePickerDialog
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -49,6 +50,13 @@ class RouteFragment : Fragment() {
     companion object { private const val REQ_WRITE = 1001 }
 
     private var parkingBeepDone = false
+
+    /** Пульс алой панели на 19-й минуте (null — не пульсирует). */
+    private var pulseAnimator: ValueAnimator? = null
+    /** Предыдущее состояние стоянки — вспышка рамки только на переходе «нет → есть». */
+    private var lastParkingActive: Boolean? = null
+    /** Дата, за которую уже показан журнал, — чтобы отличить новую запись от загрузки/архива. */
+    private var entriesShownFor: String? = null
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -99,6 +107,10 @@ class RouteFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        pulseAnimator?.cancel()
+        pulseAnimator = null
+        lastParkingActive = null
+        entriesShownFor = null
         _b = null
     }
 
@@ -130,9 +142,18 @@ class RouteFragment : Fragment() {
     private fun observeViewModel() {
         vm.entries.observe(viewLifecycleOwner) {
             val grew = it.size > adapter.itemCount
+            // Анимируем только запись, добавленную сейчас нажатием, — не первую загрузку экрана
+            // и не переход в архив (там список тоже «растёт», но это не новое событие)
+            val date = vm.selectedDate.value
+            val isNewEvent = grew && entriesShownFor == date
+            entriesShownFor = date
             adapter.submitEntries(it.toList()) {
                 // Новая запись — прокручиваем таблицу к ней (UI_REDESIGN.md, 2.4)
                 if (grew && it.isNotEmpty()) b.rvEntries.scrollToPosition(it.size - 1)
+                if (isNewEvent) b.rvEntries.post {
+                    (b.rvEntries.findViewHolderForAdapterPosition(it.size - 1) as? WorkEntryAdapter.VH)
+                        ?.playEnterAnimation()
+                }
             }
             b.tvEmpty.visibility = if (it.isEmpty()) View.VISIBLE else View.GONE
             // Пересчитываем итоги при каждом обновлении записей если смена уже завершена
@@ -165,6 +186,10 @@ class RouteFragment : Fragment() {
             b.btnParking.isActivated = active
             // Новая стоянка — сигнал снова «взведён»; возвращённая «Отменить» после 19-й минуты — нет
             if (active) parkingBeepDone = vm.resumedPastBeep
+            // Рамка таймера вспыхивает зелёным именно в момент нажатия «Начало стоянки»,
+            // а не при каждом открытии экрана с уже идущей стоянкой
+            if (active && lastParkingActive == false) flashTimerBorder()
+            lastParkingActive = active
 
             // Чип статуса таймера: «Идёт отсчёт» с зелёной точкой / серый «Нет стоянки»
             b.tvTimerStatus.text = if (active) "● Идёт отсчёт" else "Нет стоянки"
@@ -181,10 +206,8 @@ class RouteFragment : Fragment() {
 
             // Покраснение и однократный бип только на 19-й минуте; при обеде — не срабатывают
             val isLunch = vm.isLunch.value ?: false
-            val warn    = ContextCompat.getColor(requireContext(), R.color.timer_warning)
-            val normal  = ContextCompat.getColor(requireContext(), R.color.timer_normal)
             val warning = minutes == 19L && !isLunch
-            b.cardTimer.setCardBackgroundColor(if (warning) warn else normal)
+            setWarningPulse(warning)
             // На алом фоне приглушённые подписи и зелёный чип не читаются — на минуту делаем их белыми
             val white = ContextCompat.getColor(requireContext(), android.R.color.white)
             b.tvTimerLabel.setTextColor(if (warning) white
@@ -537,6 +560,48 @@ class RouteFragment : Fragment() {
         b.tvSummaryIdleOff.text = String.format("%.1f", totalOff)
         b.tvSummaryIdleOn.text  = String.format("%.1f", totalOn)
         b.tvSummaryClean.text   = String.format("%.1f", cleanWork)
+    }
+
+    // ---- Анимации таймера ----
+
+    /**
+     * 19-я минута: алая панель мерно «дышит» раз в секунду (алый ↔ тёмно-алый) — мигание глаз
+     * ловит лучше ровного цвета. Вне предупреждения — обычный фон панели.
+     */
+    private fun setWarningPulse(on: Boolean) {
+        if (on == (pulseAnimator != null)) return
+        pulseAnimator?.cancel()
+        pulseAnimator = null
+        if (!on) {
+            b.cardTimer.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.timer_normal))
+            return
+        }
+        pulseAnimator = ValueAnimator.ofArgb(
+            ContextCompat.getColor(requireContext(), R.color.timer_warning),
+            ContextCompat.getColor(requireContext(), R.color.timer_warning_dim)
+        ).apply {
+            duration = 500
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { _b?.cardTimer?.setCardBackgroundColor(it.animatedValue as Int) }
+            start()
+        }
+    }
+
+    /** «Начало стоянки»: рамка таймера на мгновение загорается зелёным — подтверждение без взгляда на цифры. */
+    private fun flashTimerBorder() {
+        val dp = resources.displayMetrics.density
+        val from = ContextCompat.getColor(requireContext(), R.color.ui_success)
+        val to = ContextCompat.getColor(requireContext(), R.color.ui_outline)
+        ValueAnimator.ofArgb(from, to).apply {
+            duration = 900
+            addUpdateListener {
+                val card = _b?.cardTimer ?: return@addUpdateListener
+                card.strokeColor = it.animatedValue as Int
+                card.strokeWidth = ((1 + 2 * (1 - it.animatedFraction)) * dp).toInt()
+            }
+            start()
+        }
     }
 
     /**

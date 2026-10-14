@@ -1,10 +1,13 @@
 package com.example.locojournal.ui.main
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import com.example.locojournal.R
 
@@ -36,6 +39,25 @@ class RouteLineView @JvmOverloads constructor(
         strokeWidth = 2 * dp
         color = ContextCompat.getColor(context, R.color.ui_accent_bright)
     }
+    private val flashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2 * dp
+        color = ContextCompat.getColor(context, R.color.ui_accent_bright)
+    }
+    /** 0..1 — расходящееся кольцо вокруг точки новой записи; null — вспышки нет. */
+    private var flashProgress: Float? = null
+
+    /** Одна вспышка точки — когда строка только что добавлена (смена парка сработала). */
+    fun flash() {
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 700
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { flashProgress = it.animatedValue as Float; invalidate() }
+            doOnEnd { flashProgress = null; invalidate() }
+            start()
+        }
+    }
+
     private val mutedColor = ContextCompat.getColor(context, R.color.ui_on_surface_muted)
     private val currentColor = ContextCompat.getColor(context, R.color.ui_accent_bright)
     private val holeColor = ContextCompat.getColor(context, R.color.ui_surface)
@@ -56,6 +78,11 @@ class RouteLineView @JvmOverloads constructor(
         } else {
             dotPaint.color = mutedColor
             canvas.drawCircle(cx, cy, 4 * dp, dotPaint)
+        }
+
+        flashProgress?.let { p ->
+            flashPaint.alpha = ((1 - p) * 255).toInt()
+            canvas.drawCircle(cx, cy, (7 + 9 * p) * dp, flashPaint)
         }
     }
 }
