@@ -142,6 +142,7 @@ class RouteFragment : Fragment() {
             b.btnChangePark.text = when {
                 it.isEmpty()  -> "Начало движения"
                 openSub != null -> if (openSub.location.startsWith("СНЭ")) "Окончание СНЭ"
+                                    else if (openSub.location.startsWith("Путь 10")) "Окончание пути"
                                     else "Окончание ${openSub.location}"
                 else          -> "Смена парка"
             }
@@ -425,7 +426,10 @@ class RouteFragment : Fragment() {
                         R.id.rbBoth    -> "Вывод и Подача"
                         else            -> "Вывод"
                     }
-                    onConfirm("${park.name} п.${selectedPaths.joinToString(", ")} ($func)")
+                    val paths = selectedPaths.joinToString(", ")
+                    // СНЭ: «СНЭ-4 п.13 (Вывод)»; пути Парка C: «Путь 106, 107 (Вывод)» (см. ParkLocation.pathLabel)
+                    val place = park.pathLabel?.let { "$it $paths" } ?: "${park.name} п.$paths"
+                    onConfirm("$place ($func)")
                     dialog.dismiss()
                 }
             }
