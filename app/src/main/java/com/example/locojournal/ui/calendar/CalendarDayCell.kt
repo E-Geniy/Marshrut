@@ -8,7 +8,9 @@ data class CalendarDayCell(
     val colorHex: String,
     val isToday: Boolean,
     val isFuture: Boolean,
-    val isOverridden: Boolean
+    val isOverridden: Boolean,
+    /** Сплошная рамка (отработано) vs пунктир (прогноз). Правило — CalendarViewModel.recomputeCells. */
+    val isFact: Boolean = false
 ) {
     val isBlank get() = dayOfMonth == 0
 }

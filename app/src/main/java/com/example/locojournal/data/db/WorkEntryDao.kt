@@ -45,6 +45,10 @@ interface WorkEntryDao {
     @Query("SELECT * FROM work_entries WHERE id = :id LIMIT 1")
     suspend fun getEntryById(id: Long): WorkEntry?
 
+    /** Даты из списка, по которым на «Маршруте» есть хоть одна запись — признак отработанной смены в календаре. */
+    @Query("SELECT DISTINCT shiftDate FROM work_entries WHERE shiftDate IN (:dates)")
+    fun getDatesWithEntries(dates: List<String>): LiveData<List<String>>
+
     /** Все даты смен, в которых есть хоть одна запись (для архива) */
     @Query("SELECT DISTINCT shiftDate FROM work_entries")
     suspend fun getDistinctDates(): List<String>

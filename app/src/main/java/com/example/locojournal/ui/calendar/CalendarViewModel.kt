@@ -48,6 +48,10 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     /** Смены (с приёмкой/сдачей), реально сохранённые за отображаемый месяц — источник факта для сводки. */
     private val shiftsInMonth: LiveData<List<Shift>> = monthDates.switchMap { shiftRepo.getShiftsForDates(it) }
 
+    /** Даты месяца, по которым есть записи журнала на «Маршруте». */
+    private val journalDatesInMonth: LiveData<List<String>> =
+        monthDates.switchMap { AppDatabase.getInstance(application).workEntryDao().getDatesWithEntries(it) }
+
     val cells = MediatorLiveData<List<CalendarDayCell>>()
     val summary = MediatorLiveData<MonthSummary>()
 
@@ -58,6 +62,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         cells.addSource(repo.settings) { recomputeCells() }
         cells.addSource(repo.overrides) { recomputeCells() }
         cells.addSource(repo.dayTypes) { recomputeCells() }
+        cells.addSource(shiftsInMonth) { recomputeCells() }
+        cells.addSource(journalDatesInMonth) { recomputeCells() }
 
         summary.addSource(cells) { recomputeSummary() }
         summary.addSource(repo.dayTypes) { recomputeSummary() }
@@ -73,6 +79,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         // уже жил следующими сутками — кольцо «сегодня», факт/прогноз и тап по завтрашнему дню
         val today = LocalDate.now(TimeUtils.MSK_ZONE)
 
+        // Рабочий день «отработан», если смена реально была: есть журнал на «Маршруте» или заполнены
+        // приёмка/сдача. Составитель не в счёт — он подставляется сам при простом открытии карточки.
+        val workedDates = (journalDatesInMonth.value ?: emptyList()).toSet() +
+            (shiftsInMonth.value ?: emptyList())
+                .filter { it.receptionEndTime != null || it.handoverEndTime != null }
+                .map { it.date }
+
         val firstOfMonth = month.atDay(1)
         val leadingBlanks = firstOfMonth.dayOfWeek.value - 1 // Пн=1..Вс=7 -> 0..6 пустых ячеек перед 1-м числом
 
@@ -85,6 +98,19 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             val dateStr = date.format(CycleCalculator.DATE_FMT)
             val override = overridesMap[dateStr]
             val letter = override?.letter ?: CycleCalculator.letterForDate(date, settings)
+            val isFuture = date.isAfter(today)
+            // Факт (сплошная рамка), решение пользователя 15.10.2026:
+            // - будущее — всегда прогноз;
+            // - день с ручной отметкой (И, ОТ, Б, П…) — факт: пользователь сам его отметил;
+            // - рабочий по графику (Д/Н) — факт, только если смена реально была (workedDates);
+            //   незаполненная/пропущенная остаётся пунктиром и бросается в глаза;
+            // - нерабочий по графику (О/В) — факт, как только прошёл: заполнять там нечего.
+            val isFact = when {
+                isFuture -> false
+                override != null -> true
+                types[letter]?.isWorkDay == true -> dateStr in workedDates
+                else -> true
+            }
             list.add(
                 CalendarDayCell(
                     date = dateStr,
@@ -92,8 +118,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                     letter = letter,
                     colorHex = types[letter]?.colorHex ?: "#9E9E9E",
                     isToday = date == today,
-                    isFuture = date.isAfter(today),
-                    isOverridden = override != null
+                    isFuture = isFuture,
+                    isOverridden = override != null,
+                    isFact = isFact
                 )
             )
         }

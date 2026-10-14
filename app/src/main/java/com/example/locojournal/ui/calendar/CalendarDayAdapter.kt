@@ -27,9 +27,8 @@ class CalendarDayAdapter(
             b.tvDayNumber.text = cell.dayOfMonth.toString()
             b.tvDayLetter.text = cell.letter
 
-            // Факт — сплошная рамка, прогноз по циклу — пунктир. Критерий тот же, что и раньше
-            // (isFuture), поменялось только оформление: вместо полупрозрачности — тип рамки.
-            b.cellBg.bind(parseColorSafe(cell.colorHex), isForecast = cell.isFuture, isToday = cell.isToday)
+            // Факт — сплошная рамка, прогноз — пунктир (правило — CalendarViewModel.recomputeCells)
+            b.cellBg.bind(parseColorSafe(cell.colorHex), isForecast = !cell.isFact, isToday = cell.isToday)
 
             b.root.setOnClickListener { onDayClick(cell) }
             b.root.setOnLongClickListener { onDayLongClick(cell); true }
