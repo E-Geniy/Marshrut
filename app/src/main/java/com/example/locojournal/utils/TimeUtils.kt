@@ -14,6 +14,9 @@ object TimeUtils {
 
     val MSK = TimeZone.getTimeZone("Europe/Moscow")
 
+    /** То же для java.time. Всё приложение живёт по МСК, а не по часам телефона (у пользователя МСК+2). */
+    val MSK_ZONE: java.time.ZoneId = java.time.ZoneId.of("Europe/Moscow")
+
     private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).apply { timeZone = MSK }
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault()).apply { timeZone = MSK }
 

@@ -25,7 +25,6 @@ import com.example.locojournal.utils.TimeUtils
 import com.example.locojournal.utils.parseColorSafe
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Locale
 
 /**
@@ -205,7 +204,7 @@ class ShiftFragment : Fragment() {
     }
 
     private fun pickTime(current: Long?, onPicked: (Long) -> Unit) {
-        val zone = ZoneId.of("Europe/Moscow")
+        val zone = TimeUtils.MSK_ZONE
         val localDate = LocalDate.parse(date, CycleCalculator.DATE_FMT)
         val base = current?.let { Instant.ofEpochMilli(it).atZone(zone) } ?: localDate.atStartOfDay(zone)
         TimePickerDialog(requireContext(), { _, h, m ->

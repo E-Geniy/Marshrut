@@ -13,6 +13,7 @@ import com.example.locojournal.data.model.Shift
 import com.example.locojournal.data.repository.CalendarRepository
 import com.example.locojournal.data.repository.ShiftRepository
 import com.example.locojournal.utils.CycleCalculator
+import com.example.locojournal.utils.TimeUtils
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
@@ -36,7 +37,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
 
     val dayTypes: LiveData<List<DayType>> = repo.dayTypes
 
-    private val _displayedMonth = MediatorLiveData<YearMonth>().apply { value = YearMonth.now() }
+    private val _displayedMonth = MediatorLiveData<YearMonth>().apply { value = YearMonth.now(TimeUtils.MSK_ZONE) }
     val displayedMonth: LiveData<YearMonth> = _displayedMonth
 
     /** Даты всех дней отображаемого месяца в формате хранения (dd.MM.yyyy) — для запроса смен месяца. */
@@ -68,7 +69,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         val settings = repo.settings.value ?: return
         val overridesMap = (repo.overrides.value ?: emptyList()).associateBy { it.date }
         val types = (repo.dayTypes.value ?: emptyList()).associateBy { it.letter }
-        val today = LocalDate.now()
+        // «Сегодня» по МСК, как на «Маршруте»: по часам телефона (МСК+2) Календарь с 22:00 МСК
+        // уже жил следующими сутками — кольцо «сегодня», факт/прогноз и тап по завтрашнему дню
+        val today = LocalDate.now(TimeUtils.MSK_ZONE)
 
         val firstOfMonth = month.atDay(1)
         val leadingBlanks = firstOfMonth.dayOfWeek.value - 1 // Пн=1..Вс=7 -> 0..6 пустых ячеек перед 1-м числом
