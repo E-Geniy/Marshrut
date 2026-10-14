@@ -17,7 +17,7 @@ import com.example.locojournal.data.model.WorkEntry
 
 @Database(
     entities = [WorkEntry::class, ParkingSession::class, DayType::class, CalendarSettings::class, DayOverride::class, Shift::class, Route::class, ShiftFieldRequirements::class],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -116,6 +116,36 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Данные, не схема: новая палитра типов дня (по Obsidian-календарю пользователя, 15.10.2026).
+         * Цвет меняется ТОЛЬКО если он остался заводским — выбранный пользователем в Настройках не трогаем.
+         * Пары «старый → новый» продублированы здесь, а не взяты из DefaultCalendarData: миграция должна
+         * навсегда остаться такой, какой была на момент выпуска, даже если палитра потом снова поменяется.
+         */
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    Triple("Д",  "#4FC3F7", "#FACC15"),
+                    Triple("Н",  "#7986CB", "#8B5CF6"),
+                    Triple("О",  "#4DB6AC", "#C4B5FD"),
+                    Triple("В",  "#9E9E9E", "#E2E8F0"),
+                    Triple("П",  "#FF9800", "#F97316"),
+                    Triple("И",  "#FFCA28", "#B87333"),
+                    Triple("ОТ", "#66BB6A", "#4ADE80"),
+                    Triple("ОВ", "#4DD0E1", "#2DD4BF"),
+                    Triple("Б",  "#EF5350", "#EF4444"),
+                    Triple("БД", "#E57373", "#F9A8D4"),
+                    Triple("К",  "#BA68C8", "#38BDF8"),
+                    Triple("У",  "#FFEE58", "#E879F9")
+                ).forEach { (letter, old, new) ->
+                    db.execSQL(
+                        "UPDATE day_types SET colorHex = ? WHERE letter = ? AND UPPER(colorHex) = ?",
+                        arrayOf(new, letter, old)
+                    )
+                }
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 Room.databaseBuilder(
@@ -123,7 +153,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "loco_journal.db"
                 )
-                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                 // На случай более ранних версий БД без миграции — пересоздаём
                 .fallbackToDestructiveMigration()
                 .build().also { INSTANCE = it }
