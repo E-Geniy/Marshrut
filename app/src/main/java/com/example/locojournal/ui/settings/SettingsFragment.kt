@@ -35,6 +35,8 @@ import com.example.locojournal.databinding.FragmentSettingsBinding
 import com.example.locojournal.databinding.ItemDayTypeChoiceBinding
 import com.example.locojournal.utils.CycleCalculator
 import com.example.locojournal.utils.ParkingAlarm
+import com.example.locojournal.utils.UiPrefs
+import com.example.locojournal.ui.main.MainActivity
 import com.example.locojournal.utils.parseColorSafe
 import com.google.android.material.chip.Chip
 import java.time.LocalDate
@@ -76,6 +78,12 @@ class SettingsFragment : Fragment() {
 
         setupParkingAlarm()
         b.btnFindSplitShifts.setOnClickListener { showSplitShifts() }
+
+        b.swMaze.isChecked = UiPrefs.isMazeEnabled(requireContext())
+        b.swMaze.setOnCheckedChangeListener { _, on ->
+            UiPrefs.setMazeEnabled(requireContext(), on)
+            (requireActivity() as MainActivity).updateMaze()
+        }
 
         val versionName = requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
         b.tvVersion.text = "v$versionName"

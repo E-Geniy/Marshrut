@@ -13,6 +13,7 @@ import com.example.locojournal.databinding.ActivityMainBinding
 import com.example.locojournal.ui.calendar.CalendarFragment
 import com.example.locojournal.ui.settings.SettingsFragment
 import com.example.locojournal.ui.shift.ShiftFragment
+import com.example.locojournal.utils.UiPrefs
 
 /**
  * Хост нижней навигации (Маршрут/Календарь/Настройки). Фрагменты держатся в памяти
@@ -42,7 +43,20 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.addOnBackStackChangedListener {
             b.bottomNav.visibility = if (supportFragmentManager.backStackEntryCount > 0) View.GONE else View.VISIBLE
             ViewCompat.requestApplyInsets(b.root) // нижний отступ контейнера зависит от видимости навигации
+            updateMaze()
         }
+        updateMaze()
+    }
+
+    /**
+     * Фон-лабиринт — только на «Календаре» и «Настройках»: на рабочем экране «Маршрут» движение
+     * на фоне отвлекало бы от таймера и тратило батарею весь день (экран там не гаснет).
+     * На экране смены тоже нет — это форма для заполнения. Выключатель — в Настройках.
+     */
+    fun updateMaze() {
+        val calmTab = activeFragment === calendarFragment || activeFragment === settingsFragment
+        val show = calmTab && supportFragmentManager.backStackEntryCount == 0 && UiPrefs.isMazeEnabled(this)
+        b.mazeBackground.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     /**
@@ -120,6 +134,7 @@ class MainActivity : AppCompatActivity() {
                     .show(target)
                     .commit()
                 activeFragment = target
+                updateMaze()
             }
             true
         }

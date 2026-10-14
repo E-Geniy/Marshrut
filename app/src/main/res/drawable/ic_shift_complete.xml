@@ -1,26 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- «Данные смены» — всё обязательное заполнено: лист + зелёный кружок с галочкой (вариант А, 15.10.2026) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M6,3 L15,3 L19,7 L19,21 L6,21 Z"
-        android:strokeColor="#8A8F99"
-        android:strokeWidth="1.6"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M15,3 L15,7 L19,7"
-        android:strokeColor="#8A8F99"
-        android:strokeWidth="1.6"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M8.5,13 L11,15.5 L16.5,9.5"
-        android:strokeColor="#43A047"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000" />
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M14,8h14l8,8v24a2,2 0,0 1,-2 2H14a2,2 0,0 1,-2 -2V10a2,2 0,0 1,2 -2z" android:fillColor="#1F22C55E" android:strokeColor="@color/ui_on_surface" android:strokeWidth="2.5" android:strokeLineJoin="round" />
+    <path android:pathData="M28,8v8h8" android:strokeColor="@color/ui_on_surface" android:strokeWidth="2.5" android:strokeLineJoin="round" />
+    <path android:pathData="M17,24h12M17,30h12" android:strokeColor="@color/ui_on_surface_muted" android:strokeWidth="2.5" android:strokeLineCap="round" />
+    <path android:pathData="M36,37m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" android:fillColor="@color/ui_success" />
+    <path android:pathData="M32,37l3,3 5,-6" android:strokeColor="@color/ui_background" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

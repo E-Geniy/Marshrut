@@ -225,6 +225,31 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===== Оформление ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView style="@style/SettingsSectionTitle" android:text="Оформление" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swMaze"
+                    style="@style/SettingsSwitch"
+                    android:text="Лабиринт из рельсов на фоне" />
+
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Рисуется на «Календаре» и «Настройках». На «Маршруте» не показывается, чтобы не отвлекать от работы." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- ===== 5. Проверка данных ===== -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.LocoJournal.Panel"
