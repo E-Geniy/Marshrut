@@ -314,6 +314,13 @@
                         android:text="00:00"
                         android:textAppearance="@style/TextAppearance.LocoJournal.Timer" />
                 </LinearLayout>
+
+                <!-- Секундная стрелка: линия обегает рамку панели за минуту (только во время стоянки) -->
+                <com.example.locojournal.ui.main.SecondsTraceView
+                    android:id="@+id/secondsTrace"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Итоги смены (после «Окончание смены») -->

@@ -78,6 +78,9 @@
     <color name="parking_active">@color/ui_danger</color>
     <color name="parking_inactive">@color/ui_success_strong</color>
 
+    <!-- Обед: стоянки в таблице (TimeUtils.toDisplaySpan) и секундная стрелка таймера -->
+    <color name="lunch">#FF8C00</color>
+
     <!-- Подпарк в списке парков (приглушённый) -->
     <color name="subpark_text">@color/ui_on_surface_muted</color>
 

@@ -191,6 +191,14 @@ class RouteFragment : Fragment() {
             if (vm.isParkingActive.value == true) {
                 b.tvTimerStatus.setTextColor(if (warning) white
                     else ContextCompat.getColor(requireContext(), R.color.ui_success))
+                // Секундная стрелка: белая на алом, оранжевая в обед (как обеденные стоянки в таблице)
+                b.secondsTrace.setProgress((ms % 60_000) / 60_000f, when {
+                    warning -> white
+                    isLunch -> ContextCompat.getColor(requireContext(), R.color.lunch)
+                    else    -> ContextCompat.getColor(requireContext(), R.color.ui_accent_bright)
+                })
+            } else {
+                b.secondsTrace.reset()
             }
             if (minutes >= 19L && !isLunch && !parkingBeepDone) {
                 parkingBeepDone = true
