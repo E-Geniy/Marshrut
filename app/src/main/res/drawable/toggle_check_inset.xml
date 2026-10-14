@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Галочка плитки «Дизель заглушен»/«Обед» с отступом от края: CheckBox рисует button-картинку
+     вплотную к левому краю и paddingStart её не двигает — поэтому отступ внутри самой картинки -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/toggle_check"
+    android:insetLeft="12dp" />

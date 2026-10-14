@@ -219,11 +219,11 @@
     <style name="Widget.LocoJournal.ToggleTile" parent="">
         <item name="android:layout_height">48dp</item>
         <item name="android:background">@drawable/bg_toggle_tile</item>
-        <item name="android:button">@drawable/toggle_check</item>
+        <item name="android:button">@drawable/toggle_check_inset</item>
         <item name="buttonTint">@color/toggle_tint</item>
         <item name="android:drawableTint">@color/toggle_tint</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="android:drawablePadding">4dp</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/ui_on_surface</item>
