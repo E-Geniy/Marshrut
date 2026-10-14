@@ -8,8 +8,11 @@ data class ParkLocation(
     /** Непусто — при выборе показываем диалог выбора пути/функции (СНЭ). */
     val paths: List<String> = emptyList(),
 
-    /** true — можно отметить оба пути сразу (парная работа): СНЭ на Южной и пути 106/107 Парка C. */
+    /** true — можно отметить несколько путей сразу (парная работа): СНЭ на Южной, пути 106+107 Парка C. */
     val allowMultiPath: Boolean = false,
+
+    /** Пути, которые отмечаются только по одному: выбор такого снимает остальные (путь 103 Парка C). */
+    val soloPaths: Set<String> = emptySet(),
 
     /**
      * Как записать выбранные пути в журнал. null — по-СНЭшному: «СНЭ-4 п.13 (Вывод)».
@@ -36,9 +39,10 @@ val PARK_LIST: List<ParkLocation> = listOf(
     ParkLocation("ЭТПГ", isSubPark = true, parentName = "Парк B"),
 
     ParkLocation("Парк C"),
-    // Один пункт с диалогом пути/функции, как у СНЭ на Южной (БАГ-4 из багрепорта v3, решение пользователя 15.10)
-    ParkLocation("Пути 106/107", isSubPark = true, parentName = "Парк C", paths = listOf("106", "107"),
-                 allowMultiPath = true, pathLabel = "Путь"),
+    // Один пункт с диалогом пути/функции (БАГ-4, решение пользователя 15.10): 106 и 107 можно
+    // вместе или по отдельности, 103 — только отдельно (его выбор снимает 106/107 и наоборот)
+    ParkLocation("Пути 106, 107, 103", isSubPark = true, parentName = "Парк C", paths = listOf("106", "107", "103"),
+                 allowMultiPath = true, soloPaths = setOf("103"), pathLabel = "Путь"),
     ParkLocation("Склад п.103", isSubPark = true, parentName = "Парк C"),
 
     ParkLocation("Южная"),

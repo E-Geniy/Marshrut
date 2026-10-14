@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -414,14 +415,26 @@ class RouteFragment : Fragment() {
     /** Диалог выбора пути(ей) и функции (Вывод/Подача) для СНЭ. */
     private fun showSneDialog(park: ParkLocation, onConfirm: (String) -> Unit) {
         val db = DialogSneSelectionBinding.inflate(layoutInflater)
-        db.cbPath1.text = "Путь ${park.paths.getOrNull(0)}"
-        db.cbPath2.text = "Путь ${park.paths.getOrNull(1)}"
-        db.cbPath1.isChecked = true
+        val boxes = park.paths.map { path ->
+            CheckBox(requireContext()).apply {
+                text = "Путь $path"
+                textSize = 16f
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                db.layoutPaths.addView(this)
+            }
+        }
+        boxes.firstOrNull()?.isChecked = true
 
-        // На Северной (allowMultiPath = false) пути взаимоисключающие
-        if (!park.allowMultiPath) {
-            db.cbPath1.setOnCheckedChangeListener { _, checked -> if (checked) db.cbPath2.isChecked = false }
-            db.cbPath2.setOnCheckedChangeListener { _, checked -> if (checked) db.cbPath1.isChecked = false }
+        // Какие пути нельзя отмечать вместе: на Северной (allowMultiPath = false) — никакие;
+        // в Парке C путь 103 — только отдельно от 106/107 (ParkLocation.soloPaths)
+        boxes.forEachIndexed { i, box ->
+            box.setOnCheckedChangeListener { _, checked ->
+                if (!checked) return@setOnCheckedChangeListener
+                val solo = !park.allowMultiPath || park.paths[i] in park.soloPaths
+                boxes.forEachIndexed { j, other ->
+                    if (j != i && (solo || park.paths[j] in park.soloPaths)) other.isChecked = false
+                }
+            }
         }
 
         val dialog = AlertDialog.Builder(requireContext())
@@ -433,10 +446,7 @@ class RouteFragment : Fragment() {
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val selectedPaths = listOfNotNull(
-                    park.paths.getOrNull(0)?.takeIf { db.cbPath1.isChecked },
-                    park.paths.getOrNull(1)?.takeIf { db.cbPath2.isChecked }
-                )
+                val selectedPaths = park.paths.filterIndexed { i, _ -> boxes[i].isChecked }
                 if (selectedPaths.isEmpty()) {
                     Snackbar.make(b.root, "Выберите хотя бы один путь", Snackbar.LENGTH_SHORT).show()
                 } else {

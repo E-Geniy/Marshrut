@@ -12,16 +12,13 @@
         android:text="Путь"
         android:textAppearance="?attr/textAppearanceLabelMedium" />
 
-    <CheckBox
-        android:id="@+id/cbPath1"
+    <!-- Галочки путей создаются в коде по ParkLocation.paths (RouteFragment.showSneDialog) -->
+    <LinearLayout
+        android:id="@+id/layoutPaths"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" />
-
-    <CheckBox
-        android:id="@+id/cbPath2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
 
     <TextView
         android:layout_width="wrap_content"
