@@ -2,68 +2,84 @@
 <resources>
 
     <!-- ======================================================
-         Стальной синий — светлая тема
+         Палитра UI_REDESIGN.md, раздел 1. Только тёмная тема.
          ====================================================== -->
 
-    <!-- Primary: глубокий стальной синий -->
-    <color name="md_theme_primary">#0D47A1</color>
-    <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#DAEBFF</color>
-    <color name="md_theme_onPrimaryContainer">#001B47</color>
-
-    <!-- Secondary: стальной синий (светлее) -->
-    <color name="md_theme_secondary">#1565C0</color>
-    <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#D6E4FF</color>
-    <color name="md_theme_onSecondaryContainer">#001B57</color>
-
-    <!-- Tertiary: сине-серый нейтральный акцент -->
-    <color name="md_theme_tertiary">#3C5A72</color>
-    <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#C4DEF2</color>
-    <color name="md_theme_onTertiaryContainer">#001E30</color>
-
-    <!-- Error: стандартный Material3 -->
-    <color name="md_theme_error">#BA1A1A</color>
-    <color name="md_theme_onError">#FFFFFF</color>
-    <color name="md_theme_errorContainer">#FFDAD6</color>
-    <color name="md_theme_onErrorContainer">#410002</color>
-
-    <!-- Фон и поверхности (светлая тема) -->
-    <color name="md_theme_background">#F4F7FB</color>
-    <color name="md_theme_onBackground">#171C22</color>
-    <color name="md_theme_surface">#F4F7FB</color>
-    <color name="md_theme_onSurface">#171C22</color>
-    <color name="md_theme_surfaceVariant">#DEE4EC</color>
-    <color name="md_theme_onSurfaceVariant">#41484F</color>
-    <color name="md_theme_outline">#71797F</color>
-    <color name="md_theme_outlineVariant">#C2C8CF</color>
-
-    <!-- Контейнеры поверхностей -->
-    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_surfaceContainerLow">#EEF1F7</color>
-    <color name="md_theme_surfaceContainer">#E8EBF1</color>
-    <color name="md_theme_surfaceContainerHigh">#E2E5EB</color>
-    <color name="md_theme_surfaceContainerHighest">#DCE0E6</color>
+    <color name="ui_background">#0B1220</color>
+    <color name="ui_surface">#111B2E</color>
+    <!-- surface с alpha 0.92 — панели поверх фоновой картинки (ТЗ: не ниже 0.88) -->
+    <color name="ui_panel">#EB111B2E</color>
+    <color name="ui_surface_variant">#16233B</color>
+    <color name="ui_outline">#26364F</color>
+    <color name="ui_on_surface">#F1F5FB</color>
+    <color name="ui_on_surface_muted">#9FB0C8</color>
+    <color name="ui_accent">#3B82F6</color>
+    <color name="ui_accent_bright">#60A5FA</color>
+    <color name="ui_success">#22C55E</color>
+    <color name="ui_warning">#F59E0B</color>
+    <color name="ui_danger">#EF4444</color>
 
     <!-- ======================================================
-         Функциональные цвета (тема-независимые)
+         Роли Material 3 — сведены к палитре выше
+         ====================================================== -->
+
+    <color name="md_theme_primary">@color/ui_accent</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#1E3A6B</color>
+    <color name="md_theme_onPrimaryContainer">@color/ui_on_surface</color>
+
+    <color name="md_theme_secondary">@color/ui_accent_bright</color>
+    <color name="md_theme_onSecondary">#0B1220</color>
+    <color name="md_theme_secondaryContainer">@color/ui_surface_variant</color>
+    <color name="md_theme_onSecondaryContainer">@color/ui_on_surface</color>
+
+    <color name="md_theme_tertiary">@color/ui_success</color>
+    <color name="md_theme_onTertiary">#0B1220</color>
+    <color name="md_theme_tertiaryContainer">#14402A</color>
+    <color name="md_theme_onTertiaryContainer">@color/ui_on_surface</color>
+
+    <color name="md_theme_error">@color/ui_danger</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#5B1A1A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_background">@color/ui_background</color>
+    <color name="md_theme_onBackground">@color/ui_on_surface</color>
+    <color name="md_theme_surface">@color/ui_surface</color>
+    <color name="md_theme_onSurface">@color/ui_on_surface</color>
+    <color name="md_theme_surfaceVariant">@color/ui_surface_variant</color>
+    <color name="md_theme_onSurfaceVariant">@color/ui_on_surface_muted</color>
+    <color name="md_theme_outline">@color/ui_outline</color>
+    <color name="md_theme_outlineVariant">@color/ui_outline</color>
+
+    <color name="md_theme_surfaceContainerLowest">#080E19</color>
+    <color name="md_theme_surfaceContainerLow">#0E1727</color>
+    <color name="md_theme_surfaceContainer">@color/ui_surface</color>
+    <color name="md_theme_surfaceContainerHigh">@color/ui_surface_variant</color>
+    <color name="md_theme_surfaceContainerHighest">#1C2B47</color>
+
+    <!-- ======================================================
+         Функциональные цвета
          ====================================================== -->
 
     <!-- Индикатор батареи -->
-    <color name="battery_high">#4CAF50</color>
-    <color name="battery_mid">#FFC107</color>
-    <color name="battery_low">#F44336</color>
+    <color name="battery_high">@color/ui_success</color>
+    <color name="battery_mid">@color/ui_warning</color>
+    <color name="battery_low">@color/ui_danger</color>
 
-    <!-- Таймер стоянки (светлая тема) -->
-    <color name="timer_normal">#FFFFFF</color>
-    <color name="timer_warning">#FFCDD2</color>
+    <!-- Таймер стоянки -->
+    <color name="timer_normal">@color/ui_panel</color>
+    <color name="timer_warning">#5B1A1A</color>
 
     <!-- Кнопка стоянки -->
-    <color name="parking_active">#D32F2F</color>
-    <color name="parking_inactive">#1565C0</color>
+    <color name="parking_active">@color/ui_danger</color>
+    <color name="parking_inactive">@color/ui_success</color>
 
     <!-- Подпарк в списке парков (приглушённый) -->
-    <color name="subpark_text">#4A6375</color>
+    <color name="subpark_text">@color/ui_on_surface_muted</color>
+
+    <!-- Затемнение фоновой картинки: чёрный 0.55 сверху → 0.80 снизу -->
+    <color name="bg_scrim_top">#8C000000</color>
+    <color name="bg_scrim_bottom">#CC000000</color>
 
 </resources>

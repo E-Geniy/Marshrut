@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ============================================================
-         Тема: Стальной синий — светлая
+         Тема: единственная тёмная (UI_REDESIGN.md, раздел 1).
+         Светлой темы нет — приложение тёмное и при светлой теме системы.
          ============================================================ -->
-    <style name="Theme.LocoJournal" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.LocoJournal" parent="Theme.Material3.Dark.NoActionBar">
+
+        <!-- Окно: фон под картинкой, прозрачные системные панели (edge-to-edge в MainActivity) -->
+        <item name="android:windowBackground">@color/ui_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
+
+        <item name="bottomNavigationStyle">@style/Widget.LocoJournal.BottomNav</item>
 
         <!-- Primary -->
         <item name="colorPrimary">@color/md_theme_primary</item>
@@ -53,11 +65,58 @@
     </style>
 
     <!-- ============================================================
-         Форма кнопок: 8dp вместо pill-формы Material3
+         Нижняя навигация: фон surfaceVariant, активный пункт — плашка accent
+         ============================================================ -->
+    <style name="Widget.LocoJournal.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/ui_surface_variant</item>
+        <item name="itemIconTint">@color/nav_item_tint</item>
+        <item name="itemTextColor">@color/nav_item_tint</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.LocoJournal.BottomNav.Indicator</item>
+    </style>
+
+    <style name="Widget.LocoJournal.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/ui_accent</item>
+    </style>
+
+    <!-- ============================================================
+         Типографика (раздел 1): системный Roboto, цифры — табличные (tnum),
+         чтобы время и таймер не «прыгали» по ширине
+         ============================================================ -->
+    <style name="TextAppearance.LocoJournal.ScreenTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.LocoJournal.TableCell" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.LocoJournal.TableHeader" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/ui_on_surface_muted</item>
+    </style>
+
+    <style name="TextAppearance.LocoJournal.Timer" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:textSize">64sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.LocoJournal.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- ============================================================
+         Форма кнопок: скругление 16dp (раздел 1: 14–16dp)
          ============================================================ -->
     <style name="ShapeAppearance.LocoJournal.Button" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
+        <item name="cornerSize">16dp</item>
     </style>
 
     <style name="Widget.LocoJournal.Button" parent="Widget.Material3.Button">

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Затемнение поверх bg_rails: текст читается не за счёт яркости, а за счёт затемнения фона (UI_REDESIGN.md, раздел 1) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="@color/bg_scrim_top"
+        android:endColor="@color/bg_scrim_bottom" />
+</shape>

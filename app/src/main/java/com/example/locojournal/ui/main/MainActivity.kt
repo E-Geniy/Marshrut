@@ -1,10 +1,12 @@
 package com.example.locojournal.ui.main
 
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.locojournal.R
 import com.example.locojournal.databinding.ActivityMainBinding
@@ -32,20 +34,37 @@ class MainActivity : AppCompatActivity() {
         setContentView(b.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // Фон «ячейки карбона» только в тёмной теме
-        val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-        if (isDark) {
-            @Suppress("DEPRECATION")
-            window.setBackgroundDrawable(CarbonFiberDrawable(this))
-        }
-
+        setupEdgeToEdge()
         setupFragments(savedInstanceState)
         setupBottomNav()
 
         // Пока открыт экран смены (см. ShiftFragment) — прячем нижнюю навигацию, «полный экран» как просил todo.md
         supportFragmentManager.addOnBackStackChangedListener {
             b.bottomNav.visibility = if (supportFragmentManager.backStackEntryCount > 0) View.GONE else View.VISIBLE
+            ViewCompat.requestApplyInsets(b.root) // нижний отступ контейнера зависит от видимости навигации
+        }
+    }
+
+    /**
+     * Фоновая картинка уходит под прозрачные статус-бар и системную навигацию (UI_REDESIGN.md, раздел 1),
+     * а содержимое отступает от них по инсетам. Нижнюю системную панель обходит сама BottomNavigationView;
+     * когда она спрятана (экран смены) — отступ снизу берёт контейнер, заодно и от клавиатуры.
+     */
+    private fun setupEdgeToEdge() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val navVisible = b.bottomNav.visibility == View.VISIBLE
+            b.fragmentContainer.setPadding(
+                bars.left, bars.top, bars.right,
+                if (navVisible) 0 else maxOf(bars.bottom, ime.bottom)
+            )
+            insets // не поглощаем — BottomNavigationView сама отступит от системной панели
         }
     }
 
