@@ -18,6 +18,8 @@
     <color name="ui_success">#22C55E</color>
     <color name="ui_warning">#F59E0B</color>
     <color name="ui_danger">#EF4444</color>
+    <!-- Заливка зелёной кнопки «Начало стоянки»: #22C55E под белым текстом слишком светлый (контраст ~2.3:1) -->
+    <color name="ui_success_strong">#16A34A</color>
 
     <!-- ======================================================
          Роли Material 3 — сведены к палитре выше
@@ -73,7 +75,7 @@
 
     <!-- Кнопка стоянки -->
     <color name="parking_active">@color/ui_danger</color>
-    <color name="parking_inactive">@color/ui_success</color>
+    <color name="parking_inactive">@color/ui_success_strong</color>
 
     <!-- Подпарк в списке парков (приглушённый) -->
     <color name="subpark_text">@color/ui_on_surface_muted</color>

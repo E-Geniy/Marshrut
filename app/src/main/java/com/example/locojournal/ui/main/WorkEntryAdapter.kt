@@ -17,14 +17,41 @@ class WorkEntryAdapter(
     private val onDelete: (WorkEntry) -> Unit
 ) : ListAdapter<WorkEntry, WorkEntryAdapter.VH>(DIFF) {
 
+    /**
+     * Текущая строка — последняя запись без «Конца» (UI_REDESIGN.md, 2.4). Если открыты и парк,
+     * и подпарк — текущим считается подпарк (он позже), основной парк остаётся обычной строкой.
+     */
+    private fun currentId(): Long? = currentList.lastOrNull { it.endTime == -1L }?.id
+
+    /**
+     * Первая/последняя строка и текущая зависят от всего списка, а DiffUtil перерисовывает только
+     * изменившиеся записи — поэтому после обновления списка перерисовываем всё (строк немного).
+     */
+    fun submitEntries(list: List<WorkEntry>, onCommitted: () -> Unit) {
+        submitList(list) {
+            notifyItemRangeChanged(0, itemCount)
+            onCommitted()
+        }
+    }
+
     inner class VH(private val b: ItemWorkEntryBinding) : RecyclerView.ViewHolder(b.root) {
 
-        fun bind(entry: WorkEntry) {
+        fun bind(entry: WorkEntry, position: Int) {
             val dp = b.root.context.resources.displayMetrics.density
+            val isCurrent = entry.id == currentId()
+
+            b.routeLine.isFirst = position == 0
+            b.routeLine.isLast = position == itemCount - 1
+            b.routeLine.isCurrent = isCurrent
 
             // Подпарк: отступ и курсив
-            b.tvLocation.setPadding(if (entry.isSubPark) (32 * dp).toInt() else 0, 0, 0, 0)
-            b.tvLocation.setTypeface(null, if (entry.isSubPark) Typeface.ITALIC else Typeface.NORMAL)
+            b.tvLocation.setPadding(if (entry.isSubPark) (10 * dp).toInt() else 0, 0, 0, 0)
+            b.tvLocation.setTypeface(null, when {
+                entry.isSubPark && isCurrent -> Typeface.BOLD_ITALIC
+                entry.isSubPark              -> Typeface.ITALIC
+                isCurrent                    -> Typeface.BOLD
+                else                         -> Typeface.NORMAL
+            })
             b.tvLocation.text = if (entry.isSubPark) "↳ ${entry.location}" else entry.location
 
             b.tvStart.text = TimeUtils.formatTime(entry.startTime)
@@ -37,7 +64,7 @@ class WorkEntryAdapter(
             b.tvIdleOn.setTypeface(null, Typeface.NORMAL)
             b.tvIdleOn.text = entry.idleTimesOn.toDisplaySpan(entry.lunchTimeOn)
 
-            b.root.background = null
+            if (isCurrent) b.root.setBackgroundResource(R.drawable.bg_row_active) else b.root.background = null
 
             b.root.setOnClickListener     { onEdit(entry) }
             b.root.setOnLongClickListener { onDelete(entry); true }
@@ -49,7 +76,7 @@ class WorkEntryAdapter(
         return VH(b)
     }
 
-    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(getItem(position))
+    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(getItem(position), position)
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<WorkEntry>() {

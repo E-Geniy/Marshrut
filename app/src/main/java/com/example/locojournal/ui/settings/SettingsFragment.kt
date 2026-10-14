@@ -77,6 +77,9 @@ class SettingsFragment : Fragment() {
         setupParkingAlarm()
         b.btnFindSplitShifts.setOnClickListener { showSplitShifts() }
 
+        val versionName = requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
+        b.tvVersion.text = "v$versionName"
+
         vm.shiftRequirements.observe(viewLifecycleOwner) { req ->
             req ?: return@observe
             b.swRequireComposer.isChecked = req.requireComposer

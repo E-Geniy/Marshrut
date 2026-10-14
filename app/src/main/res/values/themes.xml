@@ -17,6 +17,9 @@
         <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
 
         <item name="bottomNavigationStyle">@style/Widget.LocoJournal.BottomNav</item>
+        <!-- Диалоги (архив, выбор парка, дизель…) — в цвет панелей, а не серые по умолчанию -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.LocoJournal.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LocoJournal.Dialog</item>
 
         <!-- Primary -->
         <item name="colorPrimary">@color/md_theme_primary</item>
@@ -64,11 +67,20 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.LocoJournal.Button.Outlined</item>
     </style>
 
+    <style name="ThemeOverlay.LocoJournal.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="colorPrimary">@color/ui_accent_bright</item>
+    </style>
+
     <!-- ============================================================
          Нижняя навигация: фон surfaceVariant, активный пункт — плашка accent
          ============================================================ -->
     <style name="Widget.LocoJournal.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="backgroundTint">@color/ui_surface_variant</item>
+        <!-- 64dp вместо 80dp по умолчанию: иначе на 360×740dp не помещаются 5 строк таблицы -->
+        <item name="android:minHeight">64dp</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">8dp</item>
         <item name="itemIconTint">@color/nav_item_tint</item>
         <item name="itemTextColor">@color/nav_item_tint</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.LocoJournal.BottomNav.Indicator</item>
@@ -131,9 +143,79 @@
         <item name="shapeAppearance">@style/ShapeAppearance.LocoJournal.Button</item>
     </style>
 
-    <!-- Кнопка стоянки (цвет меняется через selector) -->
-    <style name="Widget.LocoJournal.ParkingButton" parent="Widget.LocoJournal.Button">
+    <!-- ============================================================
+         Экран «Маршрут» (UI_REDESIGN.md, раздел 2)
+         ============================================================ -->
+
+    <!-- Панель поверх фоновой картинки: surface ≥0.88, граница outline, скругление 16dp -->
+    <style name="Widget.LocoJournal.Panel" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/ui_panel</item>
+        <item name="strokeColor">@color/ui_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Основная кнопка действия: 64dp, белый текст 17sp, иконка слева от текста -->
+    <style name="Widget.LocoJournal.Button.Action" parent="Widget.LocoJournal.Button">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.LocoJournal.Button</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="iconTint">@android:color/white</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">24dp</item>
+    </style>
+
+    <style name="Widget.LocoJournal.Button.Action.Accent">
+        <item name="backgroundTint">@color/ui_accent</item>
+    </style>
+
+    <!-- Кнопка стоянки: зелёная «Начало», красная «Окончание» (selector по isActivated) -->
+    <style name="Widget.LocoJournal.ParkingButton" parent="Widget.LocoJournal.Button.Action">
         <item name="backgroundTint">@color/btn_parking_tint</item>
+    </style>
+
+    <!-- Вторичная кнопка: surfaceVariant + граница outline -->
+    <style name="Widget.LocoJournal.Button.Secondary" parent="Widget.LocoJournal.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <item name="backgroundTint">@color/ui_surface_variant</item>
+        <item name="strokeColor">@color/ui_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconTint">@color/ui_on_surface</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <!-- Плитка-переключатель вместо мелкого чекбокса: нажимается вся целиком -->
+    <style name="Widget.LocoJournal.ToggleTile" parent="">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_toggle_tile</item>
+        <item name="android:button">@drawable/toggle_check</item>
+        <item name="buttonTint">@color/toggle_tint</item>
+        <item name="android:drawableTint">@color/toggle_tint</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <!-- «Дизель заглушен» в половину ширины 360dp в одну строку не влезает — переносим -->
+        <item name="android:maxLines">2</item>
+        <item name="android:lineSpacingMultiplier">0.9</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
 
     <!-- ============================================================
@@ -142,8 +224,7 @@
     <style name="TableHeader">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textAppearance">@style/TextAppearance.LocoJournal.TableHeader</item>
         <item name="android:gravity">center</item>
         <item name="android:paddingHorizontal">2dp</item>
     </style>
@@ -151,7 +232,7 @@
     <style name="TableCell">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textAppearance">@style/TextAppearance.LocoJournal.TableCell</item>
         <item name="android:gravity">center</item>
         <item name="android:paddingHorizontal">2dp</item>
     </style>

@@ -71,9 +71,6 @@ class RouteFragment : Fragment() {
         observeViewModel()
         setupClickListeners()
         setupShiftStatusIcon()
-
-        val versionName = requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
-        b.tvVersion.text = "v$versionName"
     }
 
     /**
@@ -131,7 +128,12 @@ class RouteFragment : Fragment() {
 
     private fun observeViewModel() {
         vm.entries.observe(viewLifecycleOwner) {
-            adapter.submitList(it.toList())
+            val grew = it.size > adapter.itemCount
+            adapter.submitEntries(it.toList()) {
+                // Новая запись — прокручиваем таблицу к ней (UI_REDESIGN.md, 2.4)
+                if (grew && it.isNotEmpty()) b.rvEntries.scrollToPosition(it.size - 1)
+            }
+            b.tvEmpty.visibility = if (it.isEmpty()) View.VISIBLE else View.GONE
             // Пересчитываем итоги при каждом обновлении записей если смена уже завершена
             if (vm.shiftFinished.value == true) updateSummary()
 
@@ -144,7 +146,10 @@ class RouteFragment : Fragment() {
                 else          -> "Смена парка"
             }
         }
-        vm.selectedDate.observe(viewLifecycleOwner) { b.tvDate.text = it }
+        vm.selectedDate.observe(viewLifecycleOwner) {
+            b.tvDate.text = it
+            b.tvWeekday.text = weekdayOf(it)
+        }
 
         vm.isArchiveMode.observe(viewLifecycleOwner) { archive ->
             b.layoutControls.visibility = if (archive) View.GONE  else View.VISIBLE
@@ -154,8 +159,16 @@ class RouteFragment : Fragment() {
 
         vm.isParkingActive.observe(viewLifecycleOwner) { active ->
             b.btnParking.text = if (active) "Окончание стоянки" else "Начало стоянки"
+            b.btnParking.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
             b.btnParking.isActivated = active
             if (active) parkingBeepDone = false
+
+            // Чип статуса таймера: «Идёт отсчёт» с зелёной точкой / серый «Нет стоянки»
+            b.tvTimerStatus.text = if (active) "● Идёт отсчёт" else "Нет стоянки"
+            b.tvTimerStatus.setBackgroundResource(if (active) R.drawable.bg_chip_active else R.drawable.bg_chip_idle)
+            b.tvTimerStatus.setTextColor(ContextCompat.getColor(requireContext(),
+                if (active) R.color.ui_success else R.color.ui_on_surface_muted))
+            updateTimerSlot()
         }
 
         vm.parkingElapsedMs.observe(viewLifecycleOwner) { ms ->
@@ -177,7 +190,8 @@ class RouteFragment : Fragment() {
         }
 
         vm.shiftFinished.observe(viewLifecycleOwner) { finished ->
-            if (finished) { b.layoutSummary.visibility = View.VISIBLE; updateSummary() }
+            if (finished) updateSummary()
+            updateTimerSlot()
         }
 
         vm.message.observe(viewLifecycleOwner) { msg ->
@@ -485,15 +499,33 @@ class RouteFragment : Fragment() {
         b.tvSummaryClean.text   = String.format("%.1f", cleanWork)
     }
 
+    /**
+     * Место таймера: после «Окончания смены» там показываются итоги смены — экран без прокрутки,
+     * отдельного места под них нет, а таймер после конца смены не нужен. Если снова начата
+     * стоянка — возвращается таймер.
+     */
+    private fun updateTimerSlot() {
+        val showSummary = vm.shiftFinished.value == true && vm.isParkingActive.value != true
+        b.layoutSummary.visibility = if (showSummary) View.VISIBLE else View.GONE
+        b.cardTimer.visibility = if (showSummary) View.INVISIBLE else View.VISIBLE
+    }
+
+    /** «14.10.2026» → «Среда». */
+    private fun weekdayOf(date: String): String = runCatching {
+        java.time.LocalDate.parse(date, java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+            .dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale("ru"))
+            .replaceFirstChar { it.uppercase() }
+    }.getOrDefault("")
+
     // ---- Батарея ----
 
+    /** Цвет по уровню (UI_REDESIGN.md, 2.2): > 40% зелёный, 20–40% жёлтый, < 20% красный. */
     private fun updateBatteryIndicator(percent: Int) {
         b.batteryBar.progress = percent
-        val color = when {
-            percent > 30  -> ContextCompat.getColor(requireContext(), R.color.battery_high)
-            percent >= 15 -> ContextCompat.getColor(requireContext(), R.color.battery_mid)
-            else          -> ContextCompat.getColor(requireContext(), R.color.battery_low)
-        }
-        b.batteryBar.progressTintList = android.content.res.ColorStateList.valueOf(color)
+        b.batteryBar.setIndicatorColor(ContextCompat.getColor(requireContext(), when {
+            percent > 40  -> R.color.battery_high
+            percent >= 20 -> R.color.battery_mid
+            else          -> R.color.battery_low
+        }))
     }
 }

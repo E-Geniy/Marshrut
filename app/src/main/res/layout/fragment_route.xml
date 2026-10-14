@@ -1,301 +1,468 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<!--
+    Экран «Маршрут» (UI_REDESIGN.md, раздел 2). Без прокрутки всего экрана: таблица забирает всё
+    свободное место (layout_weight) и прокручивается сама. Сверху вниз: шапка → батарея →
+    дата/время → таблица → таймер → основные кнопки → переключатели → вторичные кнопки.
+-->
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".ui.main.RouteFragment">
 
-    <!-- Индикатор заряда батареи -->
-    <ProgressBar
+    <!-- ===== 2.1 Шапка: «Данные смены» | Маршрут | Архив ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <!-- Статус «Данных смены»: пустой лист / перо / галочка; тап — экран смены -->
+        <ImageView
+            android:id="@+id/ivShiftStatus"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Данные смены"
+            android:padding="4dp"
+            android:src="@drawable/ic_shift_empty" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Маршрут"
+            android:textAppearance="@style/TextAppearance.LocoJournal.ScreenTitle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArchive"
+            style="@style/Widget.LocoJournal.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Архив"
+            android:textColor="@color/ui_on_surface"
+            android:textSize="15sp"
+            app:icon="@drawable/ic_document"
+            app:iconTint="@color/ui_accent_bright" />
+    </LinearLayout>
+
+    <!-- ===== 2.2 Заряд батареи: 3dp на всю ширину ===== -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/batteryBar"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="8dp"
-        android:max="100"
-        android:progress="100" />
-
-    <!-- Версия приложения — чтобы можно было спросить у коллеги, какая у него сборка -->
-    <TextView
-        android:id="@+id/tvVersion"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="6dp"
-        android:alpha="0.5"
-        android:textSize="10sp"
-        tools:text="v1.0" />
+        android:max="100"
+        android:progress="100"
+        app:indicatorColor="@color/ui_success"
+        app:trackColor="@color/ui_outline"
+        app:trackCornerRadius="0dp"
+        app:trackThickness="3dp" />
 
-    <androidx.core.widget.NestedScrollView
+    <!-- Всё остальное — с боковыми полями -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="8dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
-        <LinearLayout
+        <!-- Кнопка возврата из архива -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBackToToday"
+            style="@style/Widget.LocoJournal.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="8dp">
+            android:layout_marginBottom="6dp"
+            android:text="← Текущая смена"
+            android:visibility="gone" />
 
-            <!-- Заголовок + дата + кнопка архива -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:paddingBottom="2dp"
-                android:text="Маршрут"
-                android:textAppearance="?attr/textAppearanceTitleLarge" />
+        <!-- ===== 2.3 Дата | время МСК ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="40dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    tools:text="31.05.2026" />
-
-                <TextClock
-                    android:id="@+id/tvClock"
+                <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:format12Hour="@null"
-                    android:format24Hour="HH:mm:ss"
-                    android:timeZone="Europe/Moscow"
-                    android:fontFamily="monospace"
-                    android:textSize="14sp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnArchive"
-                    style="@style/Widget.LocoJournal.Button.Text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Архив"
-                    app:icon="@android:drawable/ic_menu_recent_history" />
-            </LinearLayout>
-
-            <!-- Кнопка возврата из архива -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBackToToday"
-                style="@style/Widget.LocoJournal.Button.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="← Текущая смена"
-                android:visibility="gone" />
-
-            <!-- Заголовки таблицы -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingBottom="4dp"
-                android:paddingTop="8dp">
-
-                <TextView style="@style/TableHeader" android:layout_weight="2" android:text="Место" />
-                <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Начало" />
-                <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Конец" />
-                <TextView style="@style/TableHeader" android:layout_weight="1" android:text="ДВС выкл" />
-                <TextView style="@style/TableHeader" android:layout_weight="1" android:text="ДВС вкл" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?attr/colorOutline" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvEntries"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:itemCount="3" />
-
-            <!-- ======= ТАЙМЕР (после таблицы) ======= -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardTimer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
-
-                <TextView
-                    android:id="@+id/tvTimer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:padding="12dp"
-                    android:text="00:00"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="48sp"
-                    android:textStyle="bold" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- ======= ПАНЕЛЬ УПРАВЛЕНИЯ ======= -->
-            <LinearLayout
-                android:id="@+id/layoutControls"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical">
-
-                <!-- Две колонки: кнопка + чекбокс под ней -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- Левая колонка: Смена парка + Дизель заглушен -->
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_calendar_small"
+                        app:tint="@color/ui_on_surface_muted" />
+
+                    <TextView
+                        android:id="@+id/tvDate"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="4dp"
-                        android:orientation="vertical">
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ui_on_surface"
+                        android:textSize="16sp"
+                        tools:text="14.10.2026" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnChangePark"
-                            android:layout_width="match_parent"
-                            android:layout_height="96dp"
-                            android:text="Смена парка"
-                            app:icon="@android:drawable/ic_menu_edit" />
-
-                        <CheckBox
-                            android:id="@+id/cbDieselOff"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:text="Дизель заглушен"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <!-- Правая колонка: Начало стоянки + Обед -->
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <TextView
+                        android:id="@+id/tvWeekday"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="4dp"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnParking"
-                            android:layout_width="match_parent"
-                            android:layout_height="96dp"
-                            android:text="Начало стоянки"
-                            app:buttonTint="@color/btn_parking_tint" />
-
-                        <CheckBox
-                            android:id="@+id/cbLunch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:text="Обед"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                        android:layout_marginStart="6dp"
+                        android:maxLines="1"
+                        android:textColor="@color/ui_on_surface_muted"
+                        android:textSize="12sp"
+                        tools:text="Среда" />
                 </LinearLayout>
 
-            </LinearLayout>
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="24dp"
+                    android:background="@color/ui_outline" />
 
-            <!-- Кнопки завершения и экспорта -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_schedule"
+                        app:tint="@color/ui_on_surface_muted" />
+
+                    <TextClock
+                        android:id="@+id/tvClock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:format12Hour="@null"
+                        android:format24Hour="HH:mm:ss"
+                        android:textColor="@color/ui_on_surface"
+                        android:textSize="16sp"
+                        android:timeZone="Europe/Moscow" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="МСК"
+                        android:textColor="@color/ui_on_surface_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 2.4 Таблица маршрута: забирает всё свободное место ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnFinishShift"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:text="Окончание смены"
-                    app:buttonTint="?attr/colorError" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnExport"
-                    style="@style/Widget.LocoJournal.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:text="Экспорт .md" />
-            </LinearLayout>
-
-            <!-- Блок итогов -->
-            <LinearLayout
-                android:id="@+id/layoutSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:visibility="gone">
+                android:paddingHorizontal="4dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingEnd="4dp">
+
+                    <Space
+                        android:layout_width="24dp"
+                        android:layout_height="match_parent" />
+
+                    <TextView style="@style/TableHeader" android:layout_weight="2" android:gravity="center_vertical|start" android:text="Место" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Начало" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="Конец" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="ДВС\nвыкл" android:includeFontPadding="false" />
+                    <TextView style="@style/TableHeader" android:layout_weight="1" android:text="ДВС\nвкл" android:includeFontPadding="false" />
+                </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/colorOutline" />
+                    android:background="@color/ui_outline" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:text="Итоги смены"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvEntries"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:fadeScrollbars="false"
+                        android:paddingVertical="2dp"
+                        android:scrollbars="vertical"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                        tools:itemCount="5"
+                        tools:listitem="@layout/item_work_entry" />
+
+                    <TextView
+                        android:id="@+id/tvEmpty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="Записей пока нет"
+                        android:textColor="@color/ui_on_surface_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 2.5 Таймер; после «Окончания смены» на его месте — итоги смены ===== -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTimer"
+                style="@style/Widget.LocoJournal.Panel"
+                android:layout_width="match_parent"
+                android:layout_height="96dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="8dp">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="4dp">
 
-                    <TextView style="@style/SummaryLabel" android:text="Всего" />
-                    <TextView style="@style/SummaryLabel" android:text="Стоянки" />
-                    <TextView style="@style/SummaryLabel" android:text="ДВС выкл" />
-                    <TextView style="@style/SummaryLabel" android:text="ДВС вкл" />
-                    <TextView style="@style/SummaryLabel" android:text="Работа" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="6dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_stopwatch"
+                            app:tint="@color/ui_accent_bright" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Время стоянки"
+                            android:textColor="@color/ui_on_surface_muted"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvTimerStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:background="@drawable/bg_chip_idle"
+                            android:drawablePadding="5dp"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="9dp"
+                            android:text="Нет стоянки"
+                            android:textColor="@color/ui_on_surface_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <!-- МИН:СЕК без перехода на часы (до 999:59) — autoSize ужимает трёхзначные минуты -->
+                    <TextView
+                        android:id="@+id/tvTimer"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:autoSizeMaxTextSize="52sp"
+                        android:autoSizeMinTextSize="28sp"
+                        android:autoSizeTextType="uniform"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="00:00"
+                        android:textAppearance="@style/TextAppearance.LocoJournal.Timer" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:letterSpacing="0.1"
+                        android:text="МИНУТЫ : СЕКУНДЫ"
+                        android:textColor="@color/ui_on_surface_muted"
+                        android:textSize="10sp" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Итоги смены (после «Окончание смены») -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/layoutSummary"
+                style="@style/Widget.LocoJournal.Panel"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
                     android:paddingHorizontal="8dp">
 
-                    <TextView android:id="@+id/tvSummaryTotal"   style="@style/SummaryValue" tools:text="12.0" />
-                    <TextView android:id="@+id/tvSummaryIdle"    style="@style/SummaryValue" tools:text="0.5" />
-                    <TextView android:id="@+id/tvSummaryIdleOff" style="@style/SummaryValue" tools:text="0.1" />
-                    <TextView android:id="@+id/tvSummaryIdleOn"  style="@style/SummaryValue" tools:text="0.4" />
-                    <TextView android:id="@+id/tvSummaryClean"   style="@style/SummaryValue" tools:text="11.5" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="4dp"
+                        android:text="Итоги смены"
+                        android:textColor="@color/ui_on_surface_muted"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView style="@style/SummaryLabel" android:text="Всего" />
+                        <TextView style="@style/SummaryLabel" android:text="Стоянки" />
+                        <TextView style="@style/SummaryLabel" android:text="ДВС выкл" />
+                        <TextView style="@style/SummaryLabel" android:text="ДВС вкл" />
+                        <TextView style="@style/SummaryLabel" android:text="Работа" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView android:id="@+id/tvSummaryTotal"   style="@style/SummaryValue" tools:text="12.0" />
+                        <TextView android:id="@+id/tvSummaryIdle"    style="@style/SummaryValue" tools:text="0.5" />
+                        <TextView android:id="@+id/tvSummaryIdleOff" style="@style/SummaryValue" tools:text="0.1" />
+                        <TextView android:id="@+id/tvSummaryIdleOn"  style="@style/SummaryValue" tools:text="0.4" />
+                        <TextView android:id="@+id/tvSummaryClean"   style="@style/SummaryValue" tools:text="11.5" />
+                    </LinearLayout>
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
+
+        <!-- ===== 2.6–2.7 Основные кнопки и переключатели (в архиве скрыты) ===== -->
+        <LinearLayout
+            android:id="@+id/layoutControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="6dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- Текст меняется по состоянию: «Начало движения» / «Смена парка» / «Окончание …» -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnChangePark"
+                    style="@style/Widget.LocoJournal.Button.Action.Accent"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:text="Смена парка"
+                    app:icon="@drawable/ic_swap" />
+
+                <!-- Зелёная «Начало стоянки» ▶ / красная «Окончание стоянки» ■ -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnParking"
+                    style="@style/Widget.LocoJournal.ParkingButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:text="Начало стоянки"
+                    app:icon="@drawable/ic_play" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/cbDieselOff"
+                    style="@style/Widget.LocoJournal.ToggleTile"
+                    android:layout_width="0dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:drawableEnd="@drawable/ic_engine"
+                    android:text="Дизель заглушен" />
+
+                <CheckBox
+                    android:id="@+id/cbLunch"
+                    style="@style/Widget.LocoJournal.ToggleTile"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:drawableEnd="@drawable/ic_cup"
+                    android:text="Обед" />
+            </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-    <!-- Статус «Данных смены» за сегодня: после NestedScrollView, чтобы получать тапы (иначе перекрыто скроллом) -->
-    <ImageView
-        android:id="@+id/ivShiftStatus"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="top|start"
-        android:layout_marginTop="6dp"
-        android:layout_marginStart="4dp"
-        android:padding="2dp"
-        android:contentDescription="Данные смены"
-        android:src="@drawable/ic_shift_empty" />
+        <!-- ===== 2.8 Вторичные кнопки ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
+                android:orientation="horizontal">
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFinishShift"
+                style="@style/Widget.LocoJournal.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Окончание смены"
+                app:icon="@drawable/ic_schedule" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnExport"
+                style="@style/Widget.LocoJournal.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="Экспорт .md"
+                app:icon="@drawable/ic_upload" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,17 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Строка таблицы маршрута: линия с точкой слева + 5 колонок. Высота не меньше 40dp. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="40dp"
     android:orientation="horizontal"
-    android:paddingVertical="6dp"
-    android:gravity="center_vertical">
+    android:paddingEnd="4dp">
+
+    <com.example.locojournal.ui.main.RouteLineView
+        android:id="@+id/routeLine"
+        android:layout_width="24dp"
+        android:layout_height="match_parent" />
 
     <TextView
         android:id="@+id/tvLocation"
         style="@style/TableCell"
         android:layout_weight="2"
+        android:gravity="center_vertical|start"
+        android:paddingVertical="6dp"
         tools:text="Промбаза" />
 
     <TextView

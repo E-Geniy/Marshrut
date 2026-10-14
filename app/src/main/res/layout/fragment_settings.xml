@@ -223,5 +223,17 @@
             android:layout_height="wrap_content"
             android:text="Найти раздвоенные смены" />
 
+        <!-- Версия приложения (перенесена с «Маршрута») — чтобы можно было спросить у коллеги, какая у него сборка -->
+        <TextView
+            android:id="@+id/tvVersion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/ui_on_surface_muted"
+            android:textSize="12sp"
+            tools:text="v0.20" />
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
