@@ -180,9 +180,16 @@ class RouteFragment : Fragment() {
             val isLunch = vm.isLunch.value ?: false
             val warn    = ContextCompat.getColor(requireContext(), R.color.timer_warning)
             val normal  = ContextCompat.getColor(requireContext(), R.color.timer_normal)
-            b.cardTimer.setCardBackgroundColor(
-                if (minutes == 19L && !isLunch) warn else normal
-            )
+            val warning = minutes == 19L && !isLunch
+            b.cardTimer.setCardBackgroundColor(if (warning) warn else normal)
+            // На алом фоне приглушённые подписи и зелёный чип не читаются — на минуту делаем их белыми
+            val white = ContextCompat.getColor(requireContext(), android.R.color.white)
+            b.tvTimerLabel.setTextColor(if (warning) white
+                else ContextCompat.getColor(requireContext(), R.color.ui_on_surface_muted))
+            if (vm.isParkingActive.value == true) {
+                b.tvTimerStatus.setTextColor(if (warning) white
+                    else ContextCompat.getColor(requireContext(), R.color.ui_success))
+            }
             if (minutes >= 19L && !isLunch && !parkingBeepDone) {
                 parkingBeepDone = true
                 ParkingAlarm.play(requireContext())

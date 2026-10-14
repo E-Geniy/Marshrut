@@ -250,7 +250,7 @@
                 android:id="@+id/cardTimer"
                 style="@style/Widget.LocoJournal.Panel"
                 android:layout_width="match_parent"
-                android:layout_height="96dp">
+                android:layout_height="116dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -275,6 +275,7 @@
                             app:tint="@color/ui_accent_bright" />
 
                         <TextView
+                            android:id="@+id/tvTimerLabel"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -295,29 +296,23 @@
                             android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- МИН:СЕК без перехода на часы (до 999:59) — autoSize ужимает трёхзначные минуты -->
+                    <!-- МИН:СЕК без перехода на часы (до 999:59). Подписи «минуты : секунды» нет —
+                         по просьбе пользователя её место отдано цифрам: autoSize растягивает их
+                         на всю оставшуюся высоту панели и ужимает только трёхзначные минуты. -->
                     <TextView
                         android:id="@+id/tvTimer"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1"
-                        android:autoSizeMaxTextSize="52sp"
+                        android:autoSizeMaxTextSize="96sp"
                         android:autoSizeMinTextSize="28sp"
+                        android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="00:00"
                         android:textAppearance="@style/TextAppearance.LocoJournal.Timer" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:letterSpacing="0.1"
-                        android:text="МИНУТЫ : СЕКУНДЫ"
-                        android:textColor="@color/ui_on_surface_muted"
-                        android:textSize="10sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -326,7 +321,7 @@
                 android:id="@+id/layoutSummary"
                 style="@style/Widget.LocoJournal.Panel"
                 android:layout_width="match_parent"
-                android:layout_height="96dp"
+                android:layout_height="116dp"
                 android:visibility="gone">
 
                 <LinearLayout
