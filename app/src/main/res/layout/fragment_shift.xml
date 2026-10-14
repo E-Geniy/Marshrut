@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Экран одной смены — в стиле UI_REDESIGN.md (в самом ТЗ экрана нет, оформлен по просьбе
+    пользователя так же, как «Маршрут»/«Календарь»/«Настройки»): разделы — панели surface поверх
+    фоновой картинки, обведённые поля ввода, те же кнопки. Поля, id и поведение не менялись.
+-->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="16dp">
 
-        <!-- Шапка: одна стрелка «назад» + заголовок в одной строке (раньше было три «назад» подряд:
-             изогнутая стрелка, «←» и слово «Назад»). Справа — пустое место той же ширины, чтобы
-             заголовок стоял ровно по центру. -->
+        <!-- Шапка: одна стрелка «назад» + заголовок. Справа пустое место той же ширины,
+             чтобы заголовок стоял ровно по центру. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -50,12 +56,12 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingBottom="12dp">
+            android:paddingBottom="8dp">
 
             <View
                 android:id="@+id/dayTypeDot"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_color_dot" />
 
@@ -63,318 +69,360 @@
                 android:id="@+id/tvDayType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@color/ui_on_surface_muted"
+                android:textSize="15sp"
                 tools:text="Д — Дневная смена" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Локомотив"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <LinearLayout
+        <!-- ===== Локомотив, составитель, приёмка/сдача ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:hint="Серия">
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etLocomotiveSeries"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:hint="Номер">
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etLocomotiveNumber"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Составитель">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/etComposer"
+            <LinearLayout
+                style="@style/SettingsPanelContent"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content">
 
-        </com.google.android.material.textfield.TextInputLayout>
+                <TextView style="@style/SettingsSectionTitle" android:text="Локомотив" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnReceptionTime"
-                style="@style/Widget.LocoJournal.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                tools:text="Приёмка: --:--" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnHandoverTime"
-                style="@style/Widget.LocoJournal.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                tools:text="Сдача: --:--" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvHours"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="Отработано: 11.2 ч" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
-
-        <!-- ======= Первый (основной) маршрут — прямо в форме, без диалога ======= -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Маршрут"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:hint="КПД">
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etKpd"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:hint="МПМЭ">
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etMpme"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:hint="Принято, л">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etReceivedLiters"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:hint="Принято, кг">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etReceivedKg"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:hint="Серия">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/etLocomotiveSeries"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:hint="Номер">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/etLocomotiveNumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+                    android:layout_marginTop="6dp"
+                    android:hint="Составитель">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/etComposer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:hint="Экипировано, л">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etServicedLiters"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReceptionTime"
+                        style="@style/Widget.LocoJournal.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:fontFeatureSettings="tnum"
+                        app:icon="@drawable/ic_schedule"
+                        tools:text="Приёмка: --:--" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHandoverTime"
+                        style="@style/Widget.LocoJournal.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:fontFeatureSettings="tnum"
+                        app:icon="@drawable/ic_schedule"
+                        tools:text="Сдача: --:--" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvHours"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="16sp"
+                    tools:text="Отработано: 11.2 ч" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:hint="Экипировано, кг">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etServicedKg"
+        <!-- ===== Первый (основной) маршрут — прямо в форме, без диалога ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView style="@style/SettingsSectionTitle" android:text="Маршрут" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:hint="КПД">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/etKpd"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:hint="Сдано, л">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etHandedLiters"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:hint="МПМЭ">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/etMpme"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/SettingsHint"
+                    android:layout_marginTop="10dp"
+                    android:text="Топливо: литры обязательны, кг — если есть прибор" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:hint="Сдано, кг">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etHandedKg"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:hint="Принято, л">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etReceivedLiters"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:hint="Принято, кг">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etReceivedKg"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+                    android:layout_marginTop="6dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvConsumption"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:hint="Экипировано, л">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etServicedLiters"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:hint="Экипировано, кг">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etServicedKg"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:hint="Сдано, л">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etHandedLiters"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:hint="Сдано, кг">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etHandedKg"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvConsumption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="16sp"
+                    tools:text="Расход: 25.0 л" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== Дополнительные маршруты — только при смене локомотива в течение смены ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="Расход: 25.0 л" />
+            android:layout_marginTop="10dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <!-- ======= Дополнительные маршруты — только при смене локомотива в течение смены ======= -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ещё маршруты"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <TextView style="@style/SettingsSectionTitle" android:text="Ещё маршруты" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="Только если локомотив менялся в течение смены. Тап — изменить, долгое нажатие — удалить"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Только если локомотив менялся в течение смены. Тап — изменить, долгое нажатие — удалить" />
 
-        <LinearLayout
-            android:id="@+id/layoutExtraRoutes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <LinearLayout
+                    android:id="@+id/layoutExtraRoutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddRoute"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="+ Смена локомотива" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddRoute"
+                    style="@style/Widget.LocoJournal.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="+ Смена локомотива"
+                    android:textColor="@color/ui_accent_bright"
+                    app:strokeColor="@color/ui_outline" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
-
-        <!-- ======= Отчёт за смену — свод из уже введённых данных ======= -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="Отчёт за смену"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <LinearLayout
+        <!-- ===== Отчёт за смену — свод из уже введённых данных ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:layout_marginTop="10dp">
 
-            <TextView style="@style/SummaryLabel" android:text="ДВС выкл" />
-            <TextView style="@style/SummaryLabel" android:text="ДВС вкл" />
-            <TextView style="@style/SummaryLabel" android:text="Расход, л" />
-            <TextView style="@style/SummaryLabel" android:text="Расход, кг" />
-        </LinearLayout>
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+                <TextView style="@style/SettingsSectionTitle" android:text="Отчёт за смену" />
 
-            <TextView android:id="@+id/tvReportIdleOff"    style="@style/SummaryValue" tools:text="0.5" />
-            <TextView android:id="@+id/tvReportIdleOn"     style="@style/SummaryValue" tools:text="0.3" />
-            <TextView android:id="@+id/tvReportFuelLiters" style="@style/SummaryValue" tools:text="25.0" />
-            <TextView android:id="@+id/tvReportFuelKg"     style="@style/SummaryValue" tools:text="—" />
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/SummaryLabel" android:text="ДВС выкл" />
+                    <TextView style="@style/SummaryLabel" android:text="ДВС вкл" />
+                    <TextView style="@style/SummaryLabel" android:text="Расход, л" />
+                    <TextView style="@style/SummaryLabel" android:text="Расход, кг" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView android:id="@+id/tvReportIdleOff"    style="@style/SummaryValue" tools:text="0.5" />
+                    <TextView android:id="@+id/tvReportIdleOn"     style="@style/SummaryValue" tools:text="0.3" />
+                    <TextView android:id="@+id/tvReportFuelLiters" style="@style/SummaryValue" tools:text="25.0" />
+                    <TextView android:id="@+id/tvReportFuelKg"     style="@style/SummaryValue" tools:text="—" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

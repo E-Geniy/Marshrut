@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Доп. маршрут (смена локомотива) на экране смены: тап — изменить, долгое нажатие — удалить -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_toggle_tile"
+    android:minHeight="48dp"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
 
     <TextView
         android:id="@+id/tvLocomotive"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="@color/ui_on_surface"
+        android:textSize="16sp"
         android:textStyle="bold"
         tools:text="Локомотив: ТЭМ2-1234" />
 
@@ -19,8 +25,9 @@
         android:id="@+id/tvFuel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/ui_on_surface_muted"
+        android:textSize="13sp"
         tools:text="л: принято 120.0, сдано 95.0 — расход 25.0" />
 
 </LinearLayout>

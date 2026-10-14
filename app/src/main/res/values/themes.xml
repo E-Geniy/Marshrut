@@ -17,6 +17,10 @@
         <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
 
         <item name="bottomNavigationStyle">@style/Widget.LocoJournal.BottomNav</item>
+        <!-- Поля ввода (экран смены, диалоги): обведённые, подпись на рамке, не налезает на значение -->
+        <item name="textInputStyle">@style/Widget.LocoJournal.TextInput</item>
+        <item name="autoCompleteTextViewStyle">@style/Widget.Material3.AutoCompleteTextView.OutlinedBox</item>
+
         <!-- Диалоги (архив, выбор парка, дизель…) — в цвет панелей, а не серые по умолчанию -->
         <item name="alertDialogTheme">@style/ThemeOverlay.LocoJournal.Dialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.LocoJournal.Dialog</item>
@@ -65,6 +69,17 @@
         <!-- Стили кнопок -->
         <item name="materialButtonStyle">@style/Widget.LocoJournal.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.LocoJournal.Button.Outlined</item>
+    </style>
+
+    <style name="Widget.LocoJournal.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxBackgroundColor">@color/ui_surface</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
+        <item name="hintTextColor">@color/ui_accent_bright</item>
+        <item name="android:textColorHint">@color/ui_on_surface_muted</item>
     </style>
 
     <style name="ThemeOverlay.LocoJournal.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
