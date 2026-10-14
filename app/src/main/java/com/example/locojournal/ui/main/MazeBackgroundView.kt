@@ -18,7 +18,7 @@ import kotlin.random.Random
  * гаснет и начинает новый.
  *
  * Экономно: каждый шаг дорисовывается в отдельный Bitmap, а не перерисовывает весь лабиринт;
- * ~20 шагов в секунду только пока лабиринт растёт; пока View не видна (другая вкладка, экран
+ * ~10 отрезков в секунду только пока лабиринт растёт; пока View не видна (другая вкладка, экран
  * выключен) — стоит. Если в системе отключены анимации — рисуется сразу целиком и стоит.
  * Показ на «Календаре»/«Настройках» и выключатель в Настройках — MainActivity.updateMaze().
  */
@@ -58,11 +58,11 @@ class MazeBackgroundView @JvmOverloads constructor(
             if (!running) return
             val now = System.currentTimeMillis()
             when (phase) {
-                Phase.DRAW -> repeat(2) {
+                Phase.DRAW -> repeat(STEPS_PER_TICK) {
                     if (phase == Phase.DRAW && !step()) { phase = Phase.HOLD; phaseUntil = now + HOLD_MS }
                 }
                 Phase.HOLD -> if (now >= phaseUntil) phase = Phase.FADE
-                Phase.FADE -> { fade -= 0.05f; if (fade <= 0f) restart() }
+                Phase.FADE -> { fade -= 0.04f; if (fade <= 0f) restart() }
             }
             if (phase == Phase.HOLD) {
                 // Готовый лабиринт стоит — не перерисовываем, просто ждём конца паузы
@@ -176,7 +176,10 @@ class MazeBackgroundView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val STEP_MS = 50L      // ~20 шагов в секунду, по 2 клетки
+        // ~10 отрезков в секунду: лабиринт на весь экран рисуется около минуты. Было 40/с (50 мс × 2) —
+        // пользователь: «очень быстро рисует» (15.10.2026)
+        const val STEP_MS = 100L
+        const val STEPS_PER_TICK = 1
         const val HOLD_MS = 4_000L   // готовый лабиринт стоит 4 секунды
         const val BRIGHTNESS = 0.55f
     }
