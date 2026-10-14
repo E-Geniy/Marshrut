@@ -162,7 +162,8 @@ class RouteFragment : Fragment() {
             b.btnParking.text = if (active) "Окончание стоянки" else "Начало стоянки"
             b.btnParking.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
             b.btnParking.isActivated = active
-            if (active) parkingBeepDone = false
+            // Новая стоянка — сигнал снова «взведён»; возвращённая «Отменить» после 19-й минуты — нет
+            if (active) parkingBeepDone = vm.resumedPastBeep
 
             // Чип статуса таймера: «Идёт отсчёт» с зелёной точкой / серый «Нет стоянки»
             b.tvTimerStatus.text = if (active) "● Идёт отсчёт" else "Нет стоянки"
@@ -195,6 +196,16 @@ class RouteFragment : Fragment() {
                 parkingBeepDone = true
                 ParkingAlarm.play(requireContext())
             }
+        }
+
+        // «Окончание стоянки» кнопкой — 5 секунд на «Отменить» (случайное нажатие в тряске)
+        vm.parkingStoppedByButton.observe(viewLifecycleOwner) { stopped ->
+            if (!stopped) return@observe
+            vm.consumeParkingStopped()
+            Snackbar.make(b.root, "Стоянка завершена", 5_000)
+                .setAction("Отменить") { vm.undoStopParking() }
+                .setActionTextColor(ContextCompat.getColor(requireContext(), R.color.ui_accent_bright))
+                .show()
         }
 
         vm.shiftFinished.observe(viewLifecycleOwner) { finished ->

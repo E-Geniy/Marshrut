@@ -12,6 +12,9 @@ import com.example.locojournal.data.repository.JournalRepository
 import com.example.locojournal.utils.TimeUtils
 import kotlinx.coroutines.launch
 
+/** Сигнал стоянки — на 19-й минуте (тот же порог, что в RouteFragment). */
+private const val BEEP_AFTER_MS = 19 * 60_000L
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = JournalRepository(AppDatabase.getInstance(application))
@@ -167,11 +170,56 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleParking(clickMs: Long) {
         viewModelScope.launch {
             syncWorkDate(clickMs)
-            if (_isParkingActive.value == true) stopParkingInternal(clickMs) else startParkingInternal(clickMs)
+            if (_isParkingActive.value == true) {
+                // Только кнопка «Окончание стоянки» даёт «Отменить»: остановка из-за смены парка /
+                // конца смены — часть другого события, откатывать её отдельно нельзя
+                lastStoppedByButton = stopParkingInternal(clickMs)
+                _parkingStoppedByButton.value = lastStoppedByButton != null
+            } else {
+                startParkingInternal(clickMs)
+            }
+        }
+    }
+
+    // ---- «Отменить» после «Окончания стоянки» ----
+
+    /** Стоянка, остановленная кнопкой, — её можно вернуть, пока не случилось другое событие. */
+    private var lastStoppedByButton: ParkingSession? = null
+
+    /** true — Fragment показывает «Стоянка завершена · Отменить»; после показа зовёт consumeParkingStopped(). */
+    private val _parkingStoppedByButton = MutableLiveData(false)
+    val parkingStoppedByButton: LiveData<Boolean> = _parkingStoppedByButton
+    fun consumeParkingStopped() { _parkingStoppedByButton.value = false }
+
+    /**
+     * true — стоянка возвращена «Отменить» и уже прошла 19-ю минуту: сигнал повторно не играть
+     * (Fragment сбрасывает флаг сигнала при каждом isParkingActive = true).
+     */
+    var resumedPastBeep = false
+        private set
+
+    fun undoStopParking() {
+        viewModelScope.launch {
+            val session = lastStoppedByButton ?: return@launch
+            lastStoppedByButton = null
+            if (_isParkingActive.value == true) return@launch
+            // За 5 секунд могли сменить парк — тогда стоянка принадлежит уже закрытой записи
+            if (repo.getActiveEntry(currentDate)?.id != session.workEntryId) {
+                _message.value = "Отменить нельзя: место работы уже сменилось"
+                return@launch
+            }
+            repo.reopenParking(session)
+            activeParkingSession = session.copy(endTime = -1L)
+            parkingStartMs = session.startTime
+            resumedPastBeep = System.currentTimeMillis() - session.startTime >= BEEP_AFTER_MS
+            _isParkingActive.value = true
+            timerHandler.removeCallbacks(timerRunnable)
+            timerHandler.post(timerRunnable)
         }
     }
 
     private suspend fun startParkingInternal(clickMs: Long) {
+        resumedPastBeep = false
         val activeEntry = repo.getActiveEntry(currentDate)
         if (activeEntry == null) {
             _message.postValue("Сначала укажите место работы (Смена парка)")
@@ -188,8 +236,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         timerHandler.post(timerRunnable)
     }
 
-    private suspend fun stopParkingInternal(clickMs: Long) {
-        activeParkingSession?.let { session ->
+    /** Возвращает остановленную стоянку (с флагами на момент остановки) — для «Отменить». */
+    private suspend fun stopParkingInternal(clickMs: Long): ParkingSession? {
+        lastStoppedByButton = null // любая новая остановка делает прежнюю «Отменить» неактуальной
+        val stopped = activeParkingSession?.let { session ->
             // Берём актуальные значения чекбоксов на момент остановки —
             // пользователь мог выставить их уже после нажатия «Начало стоянки»
             val withCurrentFlags = session.copy(
@@ -197,11 +247,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isLunch   = _isLunch.value     ?: session.isLunch
             )
             repo.stopParking(withCurrentFlags, clickMs)
+            withCurrentFlags
         }
         activeParkingSession = null
         timerHandler.removeCallbacks(timerRunnable)
         _isParkingActive.postValue(false)
         _parkingElapsedMs.postValue(0L)
+        return stopped
     }
 
     // ---- Окончание смены ----

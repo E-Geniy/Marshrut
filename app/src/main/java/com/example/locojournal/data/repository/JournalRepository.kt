@@ -198,6 +198,16 @@ class JournalRepository(private val db: AppDatabase) {
     }
 
     /**
+     * «Отменить» после «Окончания стоянки» (случайное нажатие в тряске): стоянка снова открыта,
+     * как будто её не останавливали, — отчёт пересчитывается без неё.
+     */
+    suspend fun reopenParking(session: ParkingSession) {
+        db.parkingSessionDao().update(session.copy(endTime = -1L))
+        val entry = db.workEntryDao().getEntryById(session.workEntryId) ?: return
+        recalculateEntry(entry, null)
+    }
+
+    /**
      * Пересчитывает idleTimesOff/idleTimesOn для записи.
      * Учитываются только сеансы стоянки >= 20 мин.
      */
