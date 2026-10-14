@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ======================================================
+         Стальной синий — тёмная тема (ночной синий фон)
+         ====================================================== -->
+
+    <!-- Primary: светлее, чтобы читался на тёмном фоне -->
+    <color name="md_theme_primary">#9DCAFF</color>
+    <color name="md_theme_onPrimary">#003066</color>
+    <color name="md_theme_primaryContainer">#004792</color>
+    <color name="md_theme_onPrimaryContainer">#DAEBFF</color>
+
+    <!-- Secondary -->
+    <color name="md_theme_secondary">#A5C8FF</color>
+    <color name="md_theme_onSecondary">#003380</color>
+    <color name="md_theme_secondaryContainer">#004AB5</color>
+    <color name="md_theme_onSecondaryContainer">#D6E4FF</color>
+
+    <!-- Tertiary -->
+    <color name="md_theme_tertiary">#A8CCE2</color>
+    <color name="md_theme_onTertiary">#0C3349</color>
+    <color name="md_theme_tertiaryContainer">#264961</color>
+    <color name="md_theme_onTertiaryContainer">#C4DEF2</color>
+
+    <!-- Error -->
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <!-- Фон: ночной синий (#0D1B2A) -->
+    <color name="md_theme_background">#0D1B2A</color>
+    <color name="md_theme_onBackground">#D5E4F2</color>
+    <color name="md_theme_surface">#0D1B2A</color>
+    <color name="md_theme_onSurface">#D5E4F2</color>
+    <color name="md_theme_surfaceVariant">#1C2E3E</color>
+    <color name="md_theme_onSurfaceVariant">#9DB0C0</color>
+    <color name="md_theme_outline">#607889</color>
+    <color name="md_theme_outlineVariant">#3A4D5C</color>
+
+    <!-- Контейнеры поверхностей (ступени от самого тёмного) -->
+    <color name="md_theme_surfaceContainerLowest">#080F17</color>
+    <color name="md_theme_surfaceContainerLow">#111E2D</color>
+    <color name="md_theme_surfaceContainer">#152232</color>
+    <color name="md_theme_surfaceContainerHigh">#1A2737</color>
+    <color name="md_theme_surfaceContainerHighest">#202E3E</color>
+
+    <!-- Таймер стоянки (тёмная тема) -->
+    <color name="timer_normal">#1A2737</color>
+    <color name="timer_warning">#5B1A1A</color>
+
+    <!-- Кнопка стоянки (ярче для видимости на тёмном фоне) -->
+    <color name="parking_active">#EF5350</color>
+    <color name="parking_inactive">#1E88E5</color>
+
+    <!-- Подпарк: светлее, чтобы читался на тёмном фоне -->
+    <color name="subpark_text">#90A4AE</color>
+
+</resources>

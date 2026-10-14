@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Кнопка стоянки: синяя в покое, красная во время активной стоянки.
+     Состояние activated выставляется программно через btnParking.isActivated. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/parking_active"   android:state_activated="true" />
+    <item android:color="@color/parking_inactive" />
+</selector>

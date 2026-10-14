@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item *)",
+      "Bash(./gradlew assembleDebug)",
+      "Bash(export JAVA_HOME=\"C:\\\\Users\\\\E-Geniy\\\\.jdks\\\\jbr-17.0.14\")",
+      "Bash(\"/c/Users/E-Geniy/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/bin/gradle.bat\" assembleDebug --console=plain)",
+      "Bash(where adb *)",
+      "Bash(adb devices *)",
+      "Bash(/c/Users/E-Geniy/AppData/Local/Android/Sdk/platform-tools/adb.exe devices *)",
+      "Bash($ADB install *)",
+      "Bash(/c/Users/E-Geniy/AppData/Local/Android/Sdk/platform-tools/adb.exe shell *)",
+      "Bash(echo \"exit:$?\")",
+      "Read(//tmp/**)",
+      "Bash(python3 -c ' *)",
+      "Bash(/c/Users/E-Geniy/AppData/Local/Android/Sdk/platform-tools/adb.exe pull *)",
+      "Bash(mkdir -p \"/c/Users/E-Geniy/AppData/Local/Temp/claude/C--Users-E-Geniy-AndroidProject/a52eb77b-c776-467b-909c-706d13dd2e30/scratchpad\")",
+      "Bash(cp screen_check.png \"/c/Users/E-Geniy/AppData/Local/Temp/claude/C--Users-E-Geniy-AndroidProject/a52eb77b-c776-467b-909c-706d13dd2e30/scratchpad/screen_check.png\")"
+    ]
+  }
+}

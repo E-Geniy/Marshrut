@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/tvLocation"
+        style="@style/TableCell"
+        android:layout_weight="2"
+        tools:text="Промбаза" />
+
+    <TextView
+        android:id="@+id/tvStart"
+        style="@style/TableCell"
+        android:layout_weight="1"
+        tools:text="06:48" />
+
+    <TextView
+        android:id="@+id/tvEnd"
+        style="@style/TableCell"
+        android:layout_weight="1"
+        tools:text="07:00" />
+
+    <TextView
+        android:id="@+id/tvIdleOff"
+        style="@style/TableCell"
+        android:layout_weight="1"
+        tools:text="0.1" />
+
+    <TextView
+        android:id="@+id/tvIdleOn"
+        style="@style/TableCell"
+        android:layout_weight="1"
+        tools:text="0.4" />
+
+</LinearLayout>

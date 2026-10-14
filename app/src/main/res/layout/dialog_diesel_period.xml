@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvPeriod"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+    <RadioGroup
+        android:id="@+id/rgDiesel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <RadioButton
+            android:id="@+id/rbOff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Заглушен весь период" />
+
+        <RadioButton
+            android:id="@+id/rbOn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Работал весь период" />
+
+        <RadioButton
+            android:id="@+id/rbOffThenOn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Заглушен, затем запущен" />
+
+        <RadioButton
+            android:id="@+id/rbOnThenOff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Работал, затем заглушен" />
+
+    </RadioGroup>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnChangeTime"
+        style="@style/Widget.LocoJournal.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+
+</LinearLayout>
