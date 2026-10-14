@@ -1,227 +1,257 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Экран «Настройки» (UI_REDESIGN.md, раздел 4): разделы — панели surface, весь экран прокручивается -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:paddingBottom="4dp"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
             android:text="Настройки"
-            android:textAppearance="?attr/textAppearanceTitleLarge" />
+            android:textAppearance="@style/TextAppearance.LocoJournal.ScreenTitle" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="12dp"
-            android:text="Цикл смен"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+        <!-- ===== 1. Цикл смен ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <LinearLayout
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView style="@style/SettingsSectionTitle" android:text="Цикл смен" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Якорная дата (тип «Д»):"
+                        android:textColor="@color/ui_on_surface"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAnchorDate"
+                        style="@style/Widget.LocoJournal.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ui_accent_bright"
+                        android:textSize="16sp"
+                        tools:text="27.04.2026" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Порядок дней цикла (повторяется бесконечно)" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupCycle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:singleLine="false" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddCycleDay"
+                    style="@style/Widget.LocoJournal.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="+ Добавить день в цикл"
+                    android:textColor="@color/ui_accent_bright"
+                    app:strokeColor="@color/ui_outline" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 2. Справочник типов дня ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingTop="4dp">
+            android:layout_marginTop="10dp">
 
-            <TextView
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Якорная дата (тип «Д»):" />
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAnchorDate"
-                style="@style/Widget.LocoJournal.Button.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                tools:text="27.04.2026" />
-        </LinearLayout>
+                <TextView
+                    style="@style/SettingsSectionTitle"
+                    android:paddingHorizontal="14dp"
+                    android:text="Справочник типов дня" />
 
-        <TextView
+                <TextView
+                    style="@style/SettingsHint"
+                    android:paddingHorizontal="14dp"
+                    android:text="Нажмите на тип, чтобы изменить название или цвет" />
+
+                <LinearLayout
+                    android:id="@+id/layoutTypes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 3. Обязательные поля смены ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="4dp"
-            android:text="Порядок дней цикла (повторяется бесконечно):"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:layout_marginTop="10dp">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupCycle"
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView style="@style/SettingsSectionTitle" android:text="Обязательные поля смены" />
+
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="От этого зависит, когда иконка «Данные смены» на Маршруте станет галочкой" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swRequireComposer"
+                    style="@style/SettingsSwitch"
+                    android:text="Составитель" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swRequireReception"
+                    style="@style/SettingsSwitch"
+                    android:text="Время окончания приёмки" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swRequireHandover"
+                    style="@style/SettingsSwitch"
+                    android:text="Время окончания сдачи" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swRequireFuel"
+                    style="@style/SettingsSwitch"
+                    android:text="Сдано топлива, л (у всех маршрутов смены)" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 4. Сигнал 19-й минуты стоянки ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:singleLine="false" />
+            android:layout_marginTop="10dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddCycleDay"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="+ Добавить день в цикл" />
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
+                <TextView style="@style/SettingsSectionTitle" android:text="Сигнал 19-й минуты стоянки" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Справочник типов дня"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Звучит на максимальной громкости будильника, вместе с вибрацией. Свой звук — до 4 секунд." />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="Нажмите на тип, чтобы изменить название или цвет"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+                <TextView
+                    android:id="@+id/tvAlarmSound"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="8dp"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="15sp"
+                    tools:text="Звук: встроенный (бип-бип-бип)" />
 
-        <LinearLayout
-            android:id="@+id/layoutTypes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmTest"
+                    style="@style/Widget.LocoJournal.Button.Action.Accent"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:minHeight="52dp"
+                    android:text="Проверить сигнал"
+                    app:icon="@drawable/ic_play" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmRingtone"
+                    style="@style/Widget.LocoJournal.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Выбрать мелодию будильника" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Обязательные поля смены"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmFile"
+                    style="@style/Widget.LocoJournal.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Выбрать свой файл (wav, mp3…)" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="От этого зависит, когда иконка «Данные смены» на Маршруте станет галочкой"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmDefault"
+                    style="@style/Widget.LocoJournal.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Вернуть встроенный сигнал"
+                    android:textColor="@color/ui_accent_bright" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swRequireComposer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Составитель" />
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swRequireReception"
+        <!-- ===== 5. Проверка данных ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LocoJournal.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Время окончания приёмки" />
+            android:layout_marginTop="10dp">
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swRequireHandover"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Время окончания сдачи" />
+            <LinearLayout
+                style="@style/SettingsPanelContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swRequireFuel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Сдано топлива, л (у всех маршрутов смены)" />
+                <TextView style="@style/SettingsSectionTitle" android:text="Проверка данных" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Ищет ночные смены, разорванные в полночь на две даты. Только показывает, ничего не меняет." />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Сигнал 19-й минуты стоянки"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="Звучит на максимальной громкости будильника, вместе с вибрацией. Свой звук — до 4 секунд."
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <TextView
-            android:id="@+id/tvAlarmSound"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingVertical="4dp"
-            tools:text="Звук: встроенный (бип-бип-бип)" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAlarmTest"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="▶ Проверить сигнал" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAlarmRingtone"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Выбрать мелодию будильника" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAlarmFile"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Выбрать свой файл (wav, mp3…)" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAlarmDefault"
-            style="@style/Widget.LocoJournal.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Вернуть встроенный сигнал" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="12dp"
-            android:background="?attr/colorOutline" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Проверка данных"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
-            android:text="Ищет ночные смены, разорванные в полночь на две даты. Только показывает, ничего не меняет."
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFindSplitShifts"
-            style="@style/Widget.LocoJournal.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Найти раздвоенные смены" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFindSplitShifts"
+                    style="@style/Widget.LocoJournal.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Найти раздвоенные смены" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Версия приложения (перенесена с «Маршрута») — чтобы можно было спросить у коллеги, какая у него сборка -->
         <TextView
@@ -230,7 +260,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp"
             android:textColor="@color/ui_on_surface_muted"
             android:textSize="12sp"
             tools:text="v0.20" />

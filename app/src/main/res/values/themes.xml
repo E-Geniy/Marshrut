@@ -219,6 +219,41 @@
     </style>
 
     <!-- ============================================================
+         Экран «Настройки» (UI_REDESIGN.md, раздел 4)
+         ============================================================ -->
+    <style name="SettingsPanelContent">
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="SettingsSectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="SettingsHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ui_on_surface_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="SettingsSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">@color/ui_on_surface</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- ============================================================
          Стили таблицы записей
          ============================================================ -->
     <style name="TableHeader">

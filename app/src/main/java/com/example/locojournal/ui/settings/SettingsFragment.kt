@@ -18,6 +18,7 @@ import android.widget.GridLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -35,7 +36,6 @@ import com.example.locojournal.databinding.ItemDayTypeChoiceBinding
 import com.example.locojournal.utils.CycleCalculator
 import com.example.locojournal.utils.ParkingAlarm
 import com.example.locojournal.utils.parseColorSafe
-import com.example.locojournal.utils.withAlpha
 import com.google.android.material.chip.Chip
 import java.time.LocalDate
 
@@ -191,14 +191,33 @@ class SettingsFragment : Fragment() {
 
     private fun renderCycleChips(letters: List<String>, types: List<DayType>) {
         b.chipGroupCycle.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val onSurface = ContextCompat.getColor(requireContext(), R.color.ui_on_surface)
+        val surface = ContextCompat.getColor(requireContext(), R.color.ui_surface)
         letters.forEachIndexed { index, letter ->
             val type = types.firstOrNull { it.letter == letter }
+            // Как ячейки календаря: заливка — цвет типа ~25% поверх surface, рамка — полный цвет
+            val typeColor = parseColorSafe(type?.colorHex ?: "#9E9E9E")
             val chip = Chip(requireContext()).apply {
                 text = letter
+                textSize = 16f
+                setTextColor(onSurface)
+                chipMinHeight = 44 * dp
+                chipBackgroundColor = ColorStateList.valueOf(
+                    ColorUtils.compositeColors(ColorUtils.setAlphaComponent(typeColor, 64), surface))
+                chipStrokeColor = ColorStateList.valueOf(typeColor)
+                chipStrokeWidth = 1.5f * dp
                 isCloseIconVisible = true
-                if (type != null) {
-                    chipBackgroundColor = ColorStateList.valueOf(withAlpha(type.colorHex, 90))
-                }
+                closeIconTint = ColorStateList.valueOf(onSurface)
+                // Крестик: поля 6 + иконка 20 + поля 14 = зона нажатия 40dp (раздел 4).
+                // Поля вокруг буквы ужаты, чтобы 4 дня цикла влезали в одну строку на 360dp.
+                chipStartPadding = 4 * dp
+                textStartPadding = 6 * dp
+                textEndPadding = 0f
+                closeIconSize = 20 * dp
+                closeIconStartPadding = 6 * dp
+                closeIconEndPadding = 14 * dp
+                closeIconContentDescription = "Убрать $letter из цикла"
                 setOnCloseIconClickListener {
                     val updated = letters.toMutableList().also { it.removeAt(index) }
                     vm.saveCycle(updated)
