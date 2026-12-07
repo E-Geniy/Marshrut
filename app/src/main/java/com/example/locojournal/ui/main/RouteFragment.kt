@@ -615,11 +615,10 @@ class RouteFragment : Fragment() {
         b.cardTimer.visibility = if (showSummary) View.INVISIBLE else View.VISIBLE
     }
 
-    /** «14.10.2026» → «Среда». */
+    /** Двухбуквенный день недели: «14.10.2026» → «Ср». */
     private fun weekdayOf(date: String): String = runCatching {
         java.time.LocalDate.parse(date, java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-            .dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale("ru"))
-            .replaceFirstChar { it.uppercase() }
+            .dayOfWeek.let { arrayOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")[it.value - 1] }
     }.getOrDefault("")
 
     // ---- Батарея ----

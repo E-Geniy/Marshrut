@@ -18,21 +18,21 @@
     <TextView
         android:id="@+id/tvLocation"
         style="@style/TableCell"
-        android:layout_weight="2"
+        android:layout_weight="2.4"
         android:gravity="center_vertical|start"
         android:paddingVertical="6dp"
         tools:text="Промбаза" />
 
-    <TextView
+    <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvStart"
-        style="@style/TableCell"
-        android:layout_weight="1"
+        style="@style/RouteTimeCell"
+        android:layout_weight="1.3"
         tools:text="06:48" />
 
-    <TextView
+    <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvEnd"
-        style="@style/TableCell"
-        android:layout_weight="1"
+        style="@style/RouteTimeCell"
+        android:layout_weight="1.3"
         tools:text="07:00" />
 
     <TextView
