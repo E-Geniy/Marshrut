@@ -402,10 +402,10 @@ class RouteFragment : Fragment() {
         return PARK_LIST.filter { loc -> !loc.isSubPark || loc.parentName == openMainName }
     }
 
-    /** Выбор места работы; если у выбранного парка есть пути — сначала диалог путь/функция. */
+    /** Выбор места работы; при необходимости — диалог пути и/или функции. */
     private fun pickLocation(items: List<ParkLocation>, onPicked: (ParkLocation) -> Unit) {
         showParkPickerDialog(items) { park ->
-            if (park.paths.isEmpty()) {
+            if (!park.requiresFunction) {
                 onPicked(park)
             } else {
                 showSneDialog(park) { composedName -> onPicked(park.copy(name = composedName)) }
@@ -438,6 +438,8 @@ class RouteFragment : Fragment() {
     /** Диалог выбора пути(ей) и функции (Вывод/Подача) для СНЭ. */
     private fun showSneDialog(park: ParkLocation, onConfirm: (String) -> Unit) {
         val db = DialogSneSelectionBinding.inflate(layoutInflater)
+        db.tvPathLabel.visibility = if (park.paths.isEmpty()) View.GONE else View.VISIBLE
+        db.layoutPaths.visibility = if (park.paths.isEmpty()) View.GONE else View.VISIBLE
         val boxes = park.paths.map { path ->
             CheckBox(requireContext()).apply {
                 text = "Путь $path"
@@ -461,7 +463,7 @@ class RouteFragment : Fragment() {
         }
 
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle("Выбор пути — ${park.name}")
+            .setTitle(if (park.paths.isEmpty()) "Функция — ${park.name}" else "Выбор пути — ${park.name}")
             .setView(db.root)
             .setPositiveButton("Ок", null)
             .setNegativeButton("Отмена", null)
@@ -470,7 +472,7 @@ class RouteFragment : Fragment() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val selectedPaths = park.paths.filterIndexed { i, _ -> boxes[i].isChecked }
-                if (selectedPaths.isEmpty()) {
+                if (park.paths.isNotEmpty() && selectedPaths.isEmpty()) {
                     Snackbar.make(b.root, "Выберите хотя бы один путь", Snackbar.LENGTH_SHORT).show()
                 } else {
                     val func = when (db.rgFunction.checkedRadioButtonId) {
@@ -480,7 +482,11 @@ class RouteFragment : Fragment() {
                     }
                     val paths = selectedPaths.joinToString(", ")
                     // СНЭ: «СНЭ-4 п.13 (Вывод)»; пути Парка C: «Путь 106, 107 (Вывод)» (см. ParkLocation.pathLabel)
-                    val place = park.pathLabel?.let { "$it $paths" } ?: "${park.name} п.$paths"
+                    val place = when {
+                        selectedPaths.isEmpty() -> park.name
+                        park.pathLabel != null -> "${park.pathLabel} $paths"
+                        else -> "${park.name} п.$paths"
+                    }
                     onConfirm("$place ($func)")
                     dialog.dismiss()
                 }

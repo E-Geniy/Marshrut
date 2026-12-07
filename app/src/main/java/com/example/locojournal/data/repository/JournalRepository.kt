@@ -129,7 +129,7 @@ class JournalRepository(private val db: AppDatabase) {
     /**
      * Окончание смены:
      * 1. Останавливает активный таймер стоянки (если идёт).
-     * 2. Добавляет финальную стоянку от сейчас до конца смены (если >= 20 мин).
+     * 2. Добавляет финальную стоянку от сейчас до конца смены независимо от порога 20 мин.
      * 3. Закрывает все открытые записи временем конца смены.
      *
      * @param dieselOff состояние дизеля у границы «конец смены»
@@ -148,7 +148,7 @@ class JournalRepository(private val db: AppDatabase) {
                 db.parkingSessionDao().update(openSession.copy(endTime = now))
             }
             // Конечная стоянка — от нажатия кнопки до конца смены
-            if (shiftEnd - now >= MIN_PARKING_MS) {
+            if (shiftEnd > now) {
                 if (changeAt != null && changeAt in (now + 1) until shiftEnd) {
                     db.parkingSessionDao().insert(
                         ParkingSession(workEntryId = activeEntry.id, startTime = now, endTime = changeAt,
@@ -161,7 +161,7 @@ class JournalRepository(private val db: AppDatabase) {
                 } else {
                     db.parkingSessionDao().insert(
                         ParkingSession(workEntryId = activeEntry.id, startTime = now, endTime = shiftEnd,
-                                       dieselOff = dieselOff)
+                                       dieselOff = dieselOff, forceInclude = true)
                     )
                 }
             }
@@ -209,7 +209,7 @@ class JournalRepository(private val db: AppDatabase) {
 
     /**
      * Пересчитывает idleTimesOff/idleTimesOn для записи.
-     * Учитываются только сеансы стоянки >= 20 мин.
+     * Учитываются сеансы >= 20 мин, а также граничные сеансы с forceInclude.
      */
     private suspend fun recalculateEntry(entry: WorkEntry, forceEndTime: Long?) {
         val sessions = db.parkingSessionDao().getCompletedSessions(entry.id)
@@ -218,7 +218,7 @@ class JournalRepository(private val db: AppDatabase) {
             mapNotNull { s ->
                 // Секунды отбрасываются у ДЛИТЕЛЬНОСТИ, не у концов: 19:59 на таймере = 19 мин
                 val ms = (s.endTime - s.startTime) / 60_000 * 60_000
-                // < 20 мин не учитываем, кроме половинок разбитого по дизелю граничного периода
+                // < 20 мин не учитываем, кроме финальной стоянки и фрагментов граничного периода
                 if (ms < MIN_PARKING_MS && !s.forceInclude) return@mapNotNull null
                 val h = TimeUtils.msToHoursRounded(ms)
                 if (h > 0.0) TimeUtils.formatHours(h) else null

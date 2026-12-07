@@ -5,7 +5,7 @@ data class ParkLocation(
     val isSubPark: Boolean = false,
     val parentName: String? = null,
 
-    /** Непусто — при выборе показываем диалог выбора пути/функции (СНЭ). */
+    /** Доступные пути; у мест без нумерованных путей список пуст. */
     val paths: List<String> = emptyList(),
 
     /** true — можно отметить несколько путей сразу (парная работа): СНЭ на Южной, пути 106+107 Парка C. */
@@ -18,7 +18,10 @@ data class ParkLocation(
      * Как записать выбранные пути в журнал. null — по-СНЭшному: «СНЭ-4 п.13 (Вывод)».
      * Задано — «<pathLabel> <пути> (функция)»: «Путь 106, 107 (Вывод)».
      */
-    val pathLabel: String? = null
+    val pathLabel: String? = null,
+
+    /** Выбор Вывод/Подача/оба, в том числе без номера пути (Полимер). */
+    val requiresFunction: Boolean = paths.isNotEmpty()
 )
 
 /**
@@ -43,7 +46,6 @@ val PARK_LIST: List<ParkLocation> = listOf(
     // вместе или по отдельности, 103 — только отдельно (его выбор снимает 106/107 и наоборот)
     ParkLocation("Пути 106, 107, 103", isSubPark = true, parentName = "Парк C", paths = listOf("106", "107", "103"),
                  allowMultiPath = true, soloPaths = setOf("103"), pathLabel = "Путь"),
-    ParkLocation("Склад п.103", isSubPark = true, parentName = "Парк C"),
 
     ParkLocation("Южная"),
     ParkLocation("СНЭ-3", isSubPark = true, parentName = "Южная", paths = listOf("6", "7"),   allowMultiPath = true),
@@ -52,6 +54,7 @@ val PARK_LIST: List<ParkLocation> = listOf(
     ParkLocation("СНЭ-6", isSubPark = true, parentName = "Южная", paths = listOf("16", "18"), allowMultiPath = true),
     ParkLocation("СНЭ-7", isSubPark = true, parentName = "Южная", paths = listOf("1", "2"),   allowMultiPath = true),
     ParkLocation("СНЭ-9", isSubPark = true, parentName = "Южная", paths = listOf("1", "2"),   allowMultiPath = true),
+    ParkLocation("Полимер", isSubPark = true, parentName = "Южная", requiresFunction = true),
     ParkLocation("Стройбаза", isSubPark = true, parentName = "Южная"),
     ParkLocation("ОКТ",       isSubPark = true, parentName = "Южная"),
 
