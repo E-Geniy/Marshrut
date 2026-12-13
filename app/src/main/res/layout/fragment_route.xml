@@ -97,26 +97,33 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    android:paddingHorizontal="8dp">
 
                     <ImageView
+                        android:id="@+id/ivDateIcon"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:layout_marginEnd="6dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_calendar_small"
-                        app:tint="@color/ui_on_surface_muted" />
+                        app:tint="@color/ui_on_surface_muted"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/tvDate"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintHorizontal_chainStyle="packed" />
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvDate"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:layout_weight="1"
+                        app:layout_constrainedWidth="true"
+                        app:layout_constraintStart_toEndOf="@id/ivDateIcon"
+                        app:layout_constraintEnd_toStartOf="@id/tvWeekday"
                         android:gravity="center"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
@@ -133,37 +140,48 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        app:layout_constraintStart_toEndOf="@id/tvDate"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         android:maxLines="1"
                         android:textColor="@color/ui_on_surface_muted"
                         android:textSize="12sp"
                         tools:text="Ср" />
-                </LinearLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <View
                     android:layout_width="1dp"
                     android:layout_height="24dp"
                     android:background="@color/ui_outline" />
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    android:paddingHorizontal="8dp">
 
                     <ImageView
+                        android:id="@+id/ivClockIcon"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:layout_marginEnd="6dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_schedule"
-                        app:tint="@color/ui_on_surface_muted" />
+                        app:tint="@color/ui_on_surface_muted"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/tvClock"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintHorizontal_chainStyle="packed" />
 
                     <TextClock
                         android:id="@+id/tvClock"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:layout_weight="1"
+                        app:layout_constrainedWidth="true"
+                        app:layout_constraintStart_toEndOf="@id/ivClockIcon"
+                        app:layout_constraintEnd_toStartOf="@id/tvClockZone"
                         android:gravity="center"
                         android:maxLines="1"
                         android:autoSizeTextType="uniform"
@@ -178,13 +196,18 @@
                         android:timeZone="Europe/Moscow" />
 
                     <TextView
+                        android:id="@+id/tvClockZone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        app:layout_constraintStart_toEndOf="@id/tvClock"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         android:text="МСК"
                         android:textColor="@color/ui_on_surface_muted"
                         android:textSize="12sp" />
-                </LinearLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

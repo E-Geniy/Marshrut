@@ -1,9 +1,18 @@
 package com.example.locojournal.ui.main
 
 import android.os.Bundle
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -14,6 +23,7 @@ import com.example.locojournal.ui.calendar.CalendarFragment
 import com.example.locojournal.ui.settings.SettingsFragment
 import com.example.locojournal.ui.shift.ShiftFragment
 import com.example.locojournal.utils.UiPrefs
+import com.example.locojournal.utils.ParkingReminder
 
 /**
  * Хост нижней навигации (Маршрут/Календарь/Настройки). Фрагменты держатся в памяти
@@ -21,6 +31,30 @@ import com.example.locojournal.utils.UiPrefs
  * рабочий экран «Маршрут» и не сбрасывает его состояние/таймер.
  */
 class MainActivity : AppCompatActivity() {
+
+    private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        requestExactParkingAlarm()
+    }
+
+    fun requestParkingNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !getSharedPreferences("reminder_setup", MODE_PRIVATE).getBoolean("notifications_requested", false)) {
+            getSharedPreferences("reminder_setup", MODE_PRIVATE).edit()
+                .putBoolean("notifications_requested", true).apply()
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (!ParkingReminder.notificationsEnabled(this)) {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } else {
+            requestExactParkingAlarm()
+        }
+    }
+
+    fun requestExactParkingAlarm() {
+        if (Build.VERSION.SDK_INT >= 31 && !ParkingReminder.canScheduleExactly(this)) {
+            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+        }
+    }
 
     private lateinit var b: ActivityMainBinding
 
@@ -46,6 +80,15 @@ class MainActivity : AppCompatActivity() {
             updateMaze()
         }
         updateMaze()
+        val setup = getSharedPreferences("reminder_setup", MODE_PRIVATE)
+        if (!setup.getBoolean("explained", false)) {
+            setup.edit().putBoolean("explained", true).apply()
+            AlertDialog.Builder(this)
+                .setTitle("Сигнал в фоне")
+                .setMessage("На 19-й минуте стоянки приложение подаст звук и покажет уведомление, даже когда открыто другое приложение. Разрешите уведомления и точные сигналы. Эти разрешения также доступны в Настройках приложения.")
+                .setPositiveButton("Настроить") { _, _ -> requestParkingNotifications() }
+                .setNegativeButton("Позже", null).show()
+        }
     }
 
     /**

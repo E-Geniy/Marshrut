@@ -30,7 +30,6 @@ import com.example.locojournal.databinding.DialogEditEntryBinding
 import com.example.locojournal.databinding.DialogSneSelectionBinding
 import com.example.locojournal.databinding.FragmentRouteBinding
 import com.example.locojournal.utils.MarkdownExporter
-import com.example.locojournal.utils.ParkingAlarm
 import com.example.locojournal.utils.TimeUtils
 import com.example.locojournal.utils.sumHours
 import com.example.locojournal.ui.shift.ShiftFillState
@@ -48,8 +47,6 @@ class RouteFragment : Fragment() {
     private lateinit var adapter: WorkEntryAdapter
 
     companion object { private const val REQ_WRITE = 1001 }
-
-    private var parkingBeepDone = false
 
     /** Пульс алой панели на 19-й минуте (null — не пульсирует). */
     private var pulseAnimator: ValueAnimator? = null
@@ -140,6 +137,8 @@ class RouteFragment : Fragment() {
     }
 
     private fun observeViewModel() {
+        vm.isLunch.observe(viewLifecycleOwner) { b.cbLunch.isChecked = it }
+        vm.isDieselOff.observe(viewLifecycleOwner) { b.cbDieselOff.isChecked = it }
         vm.entries.observe(viewLifecycleOwner) {
             val grew = it.size > adapter.itemCount
             // Анимируем только запись, добавленную сейчас нажатием, — не первую загрузку экрана
@@ -184,8 +183,6 @@ class RouteFragment : Fragment() {
             b.btnParking.text = if (active) "Окончание стоянки" else "Начало стоянки"
             b.btnParking.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
             b.btnParking.isActivated = active
-            // Новая стоянка — сигнал снова «взведён»; возвращённая «Отменить» после 19-й минуты — нет
-            if (active) parkingBeepDone = vm.resumedPastBeep
             // Рамка таймера вспыхивает зелёным именно в момент нажатия «Начало стоянки»,
             // а не при каждом открытии экрана с уже идущей стоянкой
             if (active && lastParkingActive == false) flashTimerBorder()
@@ -204,7 +201,7 @@ class RouteFragment : Fragment() {
             val seconds = (ms % 60_000) / 1_000
             b.tvTimer.text = String.format("%02d:%02d", minutes, seconds)
 
-            // Покраснение и однократный бип только на 19-й минуте; при обеде — не срабатывают
+            // Покраснение на 19-й минуте; звук независимо от экрана запускает ParkingReminder.
             val isLunch = vm.isLunch.value ?: false
             val warning = minutes == 19L && !isLunch
             setWarningPulse(warning)
@@ -223,10 +220,6 @@ class RouteFragment : Fragment() {
                 })
             } else {
                 b.secondsTrace.reset()
-            }
-            if (minutes >= 19L && !isLunch && !parkingBeepDone) {
-                parkingBeepDone = true
-                ParkingAlarm.play(requireContext())
             }
         }
 

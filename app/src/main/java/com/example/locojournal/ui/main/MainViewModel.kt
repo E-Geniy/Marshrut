@@ -10,10 +10,8 @@ import com.example.locojournal.data.model.ParkingSession
 import com.example.locojournal.data.model.WorkEntry
 import com.example.locojournal.data.repository.JournalRepository
 import com.example.locojournal.utils.TimeUtils
+import com.example.locojournal.utils.ParkingReminder
 import kotlinx.coroutines.launch
-
-/** Сигнал стоянки — на 19-й минуте (тот же порог, что в RouteFragment). */
-private const val BEEP_AFTER_MS = 19 * 60_000L
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -81,6 +79,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (openSession != null) {
                 activeParkingSession = openSession
                 parkingStartMs = openSession.startTime
+                val reminder = ParkingReminder.state(application)
+                    ?.takeIf { it.matches(openSession.id, openSession.startTime) }
+                _isLunch.value = reminder?.isLunch ?: openSession.isLunch
+                _isDieselOff.value = openSession.dieselOff
+                ParkingReminder.restore(application, openSession)
                 _isParkingActive.postValue(true)
                 timerHandler.post(timerRunnable)
             }
@@ -157,7 +160,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Стоянка ----
 
     fun setDieselOff(off: Boolean)  { _isDieselOff.value = off }
-    fun setIsLunch(lunch: Boolean)  { _isLunch.value = lunch }
+    fun setIsLunch(lunch: Boolean) {
+        _isLunch.value = lunch
+        activeParkingSession?.let { ParkingReminder.sync(getApplication(), it, lunch) }
+    }
 
     /**
      * clickMs — точный момент нажатия (с секундами), НЕ усечённый. Стоянка хранит точные
@@ -191,13 +197,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val parkingStoppedByButton: LiveData<Boolean> = _parkingStoppedByButton
     fun consumeParkingStopped() { _parkingStoppedByButton.value = false }
 
-    /**
-     * true — стоянка возвращена «Отменить» и уже прошла 19-ю минуту: сигнал повторно не играть
-     * (Fragment сбрасывает флаг сигнала при каждом isParkingActive = true).
-     */
-    var resumedPastBeep = false
-        private set
-
     fun undoStopParking() {
         viewModelScope.launch {
             val session = lastStoppedByButton ?: return@launch
@@ -211,7 +210,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.reopenParking(session)
             activeParkingSession = session.copy(endTime = -1L)
             parkingStartMs = session.startTime
-            resumedPastBeep = System.currentTimeMillis() - session.startTime >= BEEP_AFTER_MS
+            ParkingReminder.sync(getApplication(), activeParkingSession!!,
+                _isLunch.value ?: session.isLunch, suppressPast = true)
             _isParkingActive.value = true
             timerHandler.removeCallbacks(timerRunnable)
             timerHandler.post(timerRunnable)
@@ -219,7 +219,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun startParkingInternal(clickMs: Long) {
-        resumedPastBeep = false
         val activeEntry = repo.getActiveEntry(currentDate)
         if (activeEntry == null) {
             _message.postValue("Сначала укажите место работы (Смена парка)")
@@ -232,6 +231,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isLunch   = _isLunch.value ?: false)
         // Таймер стартует от РЕАЛЬНОГО момента клика (БАГ-1Б) — того же, что записан в БД.
         parkingStartMs = clickMs
+        ParkingReminder.sync(getApplication(), activeParkingSession!!)
         _isParkingActive.postValue(true)
         timerHandler.post(timerRunnable)
     }
@@ -250,6 +250,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             withCurrentFlags
         }
         activeParkingSession = null
+        ParkingReminder.cancel(getApplication())
         timerHandler.removeCallbacks(timerRunnable)
         _isParkingActive.postValue(false)
         _parkingElapsedMs.postValue(0L)

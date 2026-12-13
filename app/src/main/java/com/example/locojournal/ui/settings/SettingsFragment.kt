@@ -35,6 +35,7 @@ import com.example.locojournal.databinding.FragmentSettingsBinding
 import com.example.locojournal.databinding.ItemDayTypeChoiceBinding
 import com.example.locojournal.utils.CycleCalculator
 import com.example.locojournal.utils.ParkingAlarm
+import com.example.locojournal.utils.ParkingReminder
 import com.example.locojournal.utils.UiPrefs
 import com.example.locojournal.ui.main.MainActivity
 import com.example.locojournal.utils.parseColorSafe
@@ -144,6 +145,8 @@ class SettingsFragment : Fragment() {
 
     private fun setupParkingAlarm() {
         renderAlarmSound()
+        b.btnAlarmNotifications.setOnClickListener { (requireActivity() as MainActivity).requestParkingNotifications() }
+        b.btnAlarmExact.setOnClickListener { (requireActivity() as MainActivity).requestExactParkingAlarm() }
         b.btnAlarmTest.setOnClickListener { ParkingAlarm.play(requireContext()) }
         b.btnAlarmFile.setOnClickListener { pickAlarmFile.launch(arrayOf("audio/*")) }
         b.btnAlarmRingtone.setOnClickListener {
@@ -165,6 +168,14 @@ class SettingsFragment : Fragment() {
         val title = ParkingAlarm.customSoundTitle(requireContext())
         b.tvAlarmSound.text = "Звук: ${title ?: "встроенный (бип-бип-бип)"}"
         b.btnAlarmDefault.visibility = if (title == null) View.GONE else View.VISIBLE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val ctx = requireContext()
+        val notifications = if (ParkingReminder.notificationsEnabled(ctx)) "разрешены" else "выключены"
+        val exact = if (ParkingReminder.canScheduleExactly(ctx)) "разрешён" else "не разрешён — сигнал может запоздать"
+        b.tvAlarmPermissions.text = "Уведомления: $notifications\nТочный сигнал: $exact"
     }
 
     /** Переключатель сам решает новое значение через toggle(текущие) — не завязан на порядок isChecked/observe. */

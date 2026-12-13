@@ -187,6 +187,29 @@
                     android:textSize="15sp"
                     tools:text="Звук: встроенный (бип-бип-бип)" />
 
+                <TextView
+                    android:id="@+id/tvAlarmPermissions"
+                    style="@style/SettingsHint"
+                    android:text="Статус разрешений" />
+
+                <TextView
+                    style="@style/SettingsHint"
+                    android:text="Для сигнала в фоне разрешите точные сигналы и уведомления. В системных настройках уведомлений включите всплывающий показ. Во время обеда сигнал отключён." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmNotifications"
+                    style="@style/Widget.LocoJournal.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Разрешить уведомления" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlarmExact"
+                    style="@style/Widget.LocoJournal.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Разрешить точный сигнал" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAlarmTest"
                     style="@style/Widget.LocoJournal.Button.Action.Accent"
